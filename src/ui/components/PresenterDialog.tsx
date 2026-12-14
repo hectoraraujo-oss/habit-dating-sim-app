@@ -3,12 +3,13 @@
 // sprite de Cupido al centro + cuadro de texto abajo. Click en cualquier parte avanza.
 // Link discreto "saltar intro ›" arriba a la derecha (opcional via onSkip).
 //
-// El fondo es un color sólido por ahora; cuando llegue fondo-intro.png (P2) se cambia el
-// className por un <img>/background-image en un solo punto.
+// El fondo es fondo-intro.png (pixel art 128x128: cielo rosa, nubes y corazones suaves),
+// a escala fija x3 con píxeles nítidos, repetido a lo ancho y pegado abajo.
 
 import type { ReactNode } from 'react';
 import { Cupido, type CupidoPose } from './Cupido';
 import { Button } from './Button';
+import fondoIntro from '../../assets/fondo-intro.png';
 
 interface PresenterDialogProps {
   pose: CupidoPose;
@@ -27,7 +28,17 @@ export function PresenterDialog({ pose, onAdvance, onSkip, children, cta }: Pres
   return (
     <div
       onClick={onAdvance}
-      className="relative flex min-h-svh cursor-pointer select-none flex-col bg-gradient-to-b from-pink-200 to-pink-50 px-6 py-8"
+      className="relative flex min-h-svh cursor-pointer select-none flex-col px-6 py-8"
+      style={{
+        // Arriba de la imagen sigue el mismo rosa de su primera franja: no se nota la unión.
+        backgroundColor: '#fbcfe8',
+        backgroundImage: `url(${fondoIntro})`,
+        // Escala fija x3 (cercana a la de Cupido) y repetida a lo ancho, pegada abajo.
+        backgroundSize: '384px 384px',
+        backgroundRepeat: 'repeat-x',
+        backgroundPosition: 'center bottom',
+        imageRendering: 'pixelated',
+      }}
     >
       {onSkip && (
         <button
