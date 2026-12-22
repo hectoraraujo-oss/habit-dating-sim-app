@@ -21,6 +21,8 @@ export const MAX_LEVEL = 3;
 
 export const ABANDONMENT_DAYS = 21;
 export const AT_RISK_DAYS = 14;
+// Días sin abrir la app a partir de los cuales alguien sale a recibirte.
+export const COMEBACK_DAYS = 5;
 export const MAX_CHARACTERS = 3;
 export const MAX_PENDING_MISSIONS_PER_CHARACTER = 3;
 

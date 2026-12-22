@@ -19,6 +19,7 @@ src/
     reaction.ts        Qué texto toca; reactionCopy.ts son las frases neutras
     voices.ts          Frases de cada temperamento
     memory.ts          Recuerdos y ritmo para repetir una cita
+    comeback.ts        El regreso: cuándo sale, quién recibe y qué cuenta
     dates.ts           Fechas AAAA-MM-DD, por día
   ui/
     look.ts            Qué capas arman cada dibujo

@@ -6,9 +6,10 @@
 // Cada cambio de estado se persiste en localStorage.
 
 import { useEffect, useState } from 'react';
-import type { CharacterLook, Difficulty, Feeling, GameState, Level } from './types';
+import type { Character, CharacterLook, Difficulty, Feeling, GameState, Level } from './types';
 import { addDays, todayIso } from './game/dates';
 import { MAX_PENDING_MISSIONS_PER_CHARACTER } from './game/constants';
+import { acknowledgeComeback, keepsakesFor } from './game/comeback';
 import { daysToRepeat } from './game/memory';
 import {
   acceptMissionLoss,
@@ -48,6 +49,7 @@ import { AbandonmentScene } from './ui/screens/AbandonmentScene';
 import { CancellationScene } from './ui/screens/CancellationScene';
 import { DataScreen } from './ui/screens/DataScreen';
 import { AfterDateScreen } from './ui/screens/AfterDateScreen';
+import { ComebackScreen } from './ui/screens/ComebackScreen';
 import { MeetScreen } from './ui/screens/MeetScreen';
 import { MissionResultScreen } from './ui/screens/MissionResultScreen';
 
@@ -84,6 +86,16 @@ type GateMode =
 
 export default function App() {
   const today = todayIso();
+  // El celular puede dejar la app dormida varios días. Al despertar en otra fecha se recarga,
+  // para que salgan las escenas de apertura.
+  useEffect(() => {
+    const opened = todayIso();
+    const wake = () => {
+      if (document.visibilityState === 'visible' && todayIso() !== opened) window.location.reload();
+    };
+    document.addEventListener('visibilitychange', wake);
+    return () => document.removeEventListener('visibilitychange', wake);
+  }, []);
   // Decisión "pantalla de inicio vs Home" según state.onboarded. loadState ya normalizó el
   // campo (respaldo viejo -> true). Una partida nueva nace con onboarded:false.
   const [gate, setGate] = useState<GateMode>(() => {
@@ -155,6 +167,8 @@ function Game({
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [toast, setToast] = useState<string | null>(null);
   const [noticeOpen, setNoticeOpen] = useState(true);
+  // El día que te reciben no hay cierre de show: queda para la siguiente vez que abras.
+  const [welcomed] = useState(() => init.startupScenes.some((s) => s.kind === 'comeback'));
 
   useEffect(() => {
     saveState(state);
@@ -356,6 +370,14 @@ function Game({
     setScreen({ name: 'home' });
   }
 
+  function closeComeback(character: Character, accepts: boolean) {
+    const seen = acknowledgeComeback(state, today);
+    const invited = accepts ? createMission(seen, character.id, `${character.name}, 5 minutos`, 'easy', today, today) : null;
+    setState(invited?.ok ? invited.state : seen);
+    if (invited?.ok) setToast('Es una cita');
+    setStartupScenes(startupScenes.slice(1));
+  }
+
   function closeStartupScene(scene: StartupScene) {
     setState(
       scene.kind === 'abandonment'
@@ -372,6 +394,18 @@ function Game({
     const character = findCharacter(startupScene.characterId);
     if (!character) {
       return null;
+    }
+    if (startupScene.kind === 'comeback') {
+      return (
+        <ComebackScreen
+          character={character}
+          days={startupScene.days}
+          keepsakes={keepsakesFor(state)}
+          canInvite={pendingMissions(state, character.id).length < MAX_PENDING_MISSIONS_PER_CHARACTER}
+          onAccept={() => closeComeback(character, true)}
+          onLeave={() => closeComeback(character, false)}
+        />
+      );
     }
     if (startupScene.kind === 'abandonment') {
       return (
@@ -395,7 +429,7 @@ function Game({
   }
 
   // Cierre de show semanal: se emite antes de entrar a la casa.
-  const due = screen.name === 'home' ? dueShow(state, today) : null;
+  const due = screen.name === 'home' && !welcomed ? dueShow(state, today) : null;
   if (due) {
     return (
       <WeeklyShow

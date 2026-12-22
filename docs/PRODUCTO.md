@@ -56,6 +56,7 @@ Los personajes hablan distinto: poco, en primera persona, con ternura y sin recl
 | Crear personaje / cita | Vestidor y formulario | `CreateCharacterScreen`, `CreateMissionScreen` |
 | Resultado | ¡Cumpliste! | `MissionResultScreen` |
 | Conocerlo | Temperamento y "¿Por qué yo?", la primera vez que entras a su cuarto | `MeetScreen` |
+| El regreso | Te reciben tras 5 días sin abrir la app | `ComebackScreen` |
 | Después de la cita | "¿Cómo te fue?" y "¿Repetimos?" | `AfterDateScreen` |
 | Escenas | Nivel y boda, pérdida, cancelación | `LevelScene`, `AbandonmentScene`, `CancellationScene` |
 | Respaldo | Exportar, importar y empezar de nuevo | `DataScreen` |

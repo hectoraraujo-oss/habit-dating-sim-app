@@ -68,7 +68,9 @@ interface CameraProps {
 export function Camera({ shot, onNext, skip }: CameraProps) {
   const reduced = useReducedMotion() ?? false;
   const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState<Size>(STAGE);
+  // Hasta medir la pantalla no se dibuja nada: si no, el primer plano se desliza a su lugar.
+  const [measured, setSize] = useState<Size | null>(null);
+  const size = measured ?? STAGE;
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
@@ -110,7 +112,7 @@ export function Camera({ shot, onNext, skip }: CameraProps) {
       ref={ref}
       className={`relative mx-auto h-svh w-full max-w-[480px] select-none overflow-hidden bg-[#140628] ${shot.shake ? 'animate-shake' : ''}`}
     >
-      {set && setBox && (
+      {measured && set && setBox && (
         <Layer key={`set-${shot.id}`} from={place(set.from, SETS[set.name].ratio, size, true)} to={setBox} travel={travel}>
           <img
             src={SETS[set.name].src}
@@ -122,7 +124,7 @@ export function Camera({ shot, onNext, skip }: CameraProps) {
         </Layer>
       )}
       {shot.dark !== undefined && <div className="absolute inset-0 bg-[#140628]" style={{ opacity: shot.dark }} />}
-      {character && (
+      {measured && character && (
         <Layer
           key={`character-${shot.id}`}
           from={characterBox(character.from)}
@@ -143,7 +145,7 @@ export function Camera({ shot, onNext, skip }: CameraProps) {
           </motion.div>
         </Layer>
       )}
-      {cupido && (
+      {measured && cupido && (
         <Layer
           key={`cupido-${shot.id}`}
           from={place(cupido.from, 1, size)}

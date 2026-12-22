@@ -54,9 +54,21 @@ Código: `src/game/show.ts`.
 - **Solo lee.** No da ni quita corazones.
 - El tutorial es el episodio 1, así que el primer cierre es el 2.
 
+## El regreso
+
+Código: `src/game/comeback.ts`.
+
+- **Cuándo:** tras 5 días o más sin abrir la app. Cuenta aperturas, no citas.
+- **Quién recibe:** uno solo, el que lleva más tiempo sin cita.
+- **Qué pasa:** cuenta tres anécdotas y propone 5 minutos para hoy, fácil. Con 3 citas pendientes no propone nada.
+- **Si alguien bajó de nivel o se fue,** sale esa escena y ese día no hay regreso.
+- **Ese día no hay cierre de show.** Sale la siguiente vez que se abra la app.
+- **No da ni quita corazones,** no detiene el reloj de ausencia y nunca reclama.
+- Las anécdotas se alternan en dos tandas, y cada temperamento tiene las suyas.
+
 ## Al abrir la app
 
-En este orden: se aplica la ausencia, salen las escenas pendientes, luego el cierre de show si toca y al final la casa. Las escenas que quedaron a medias vuelven a salir.
+En este orden: se aplica la ausencia, salen las escenas pendientes o el regreso, luego el cierre de show si toca y al final la casa. Las escenas que quedaron a medias vuelven a salir.
 
 ## Textos que reaccionan
 

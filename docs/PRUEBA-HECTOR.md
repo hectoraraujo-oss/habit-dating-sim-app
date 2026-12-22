@@ -24,6 +24,11 @@ Lo que pasa cuando la usa de verdad. Lo más reciente va arriba. Anota sus palab
 ## Reportes
 
 ### 2026-12-22
+- **Qué pasó:** "ya lo pasé u todo bien"
+- **Dónde:** tutorial con cámara, versión publicada
+- **Tipo:** le gustó
+- **Qué se hizo:** nada que corregir. Pidió mapear mejoras con referencias: `docs/MAPA-MEJORAS.md`
+
 - **Qué pasó:** "creo que el tutorial deberia ser mas visual y emocionante, explicar directo, y darle mas personalidad, quiero querer al personaje"
 - **Dónde:** tutorial
 - **Tipo:** idea

@@ -175,6 +175,8 @@ function isValidState(value: unknown): value is GameState {
     // (number, string no-fecha…) rechaza el respaldo, coherente con C1.
     isLastExportDate(state.lastExportDate) &&
     isShow(state.show) &&
+    (state.lastOpened === undefined || isIsoDate(state.lastOpened)) &&
+    (state.comebacks === undefined || isFiniteNumber(state.comebacks)) &&
     Array.isArray(state.characters) &&
     state.characters.every(isValidCharacter) &&
     Array.isArray(state.missions) &&

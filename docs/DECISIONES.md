@@ -5,6 +5,7 @@ Lo más reciente va arriba. Nada se borra: si algo cambia, se marca qué lo reem
 ## 2026-12-22
 
 - **Tutorial con cámara.** Hector aprobó el animatic y pidió explicar el porqué: apego a tus hobbies, claro y sin tecnicismos. Reemplaza a la intro de 7 pantallas de texto.
+- **El regreso, sí. "¿Después de qué?", no.** Hector vio el boceto de las dos: "después de que no lo veo, el regreso si". Los 5 días y las anécdotas son propuesta de Claude.
 - **Temperamento, memoria y "¿Repetimos?".** Se construyeron junto con el tutorial porque el animatic ya los usa. Las frases de `voices.ts` son propuesta de Claude.
 - **Quedan fuera:** monedas, tienda, rachas, minijuegos, más niveles y chat con IA. Ver `PROPUESTA-CARINO.md`.
 

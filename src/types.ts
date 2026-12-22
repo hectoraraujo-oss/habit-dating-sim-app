@@ -100,6 +100,10 @@ export interface GameState {
   // Cierre de show semanal: último domingo ya visto y cuántos cierres van. Las partidas
   // anteriores no lo traen; storage.ts lo inyecta al leer.
   show: { lastAired: string | null; count: number };
+  // Último día que se abrió la app y cuántos regresos van (ver game/comeback.ts). Ausentes en
+  // partidas anteriores.
+  lastOpened?: string;
+  comebacks?: number;
   characters: Character[];
   missions: Mission[];
   happyEndings: HappyEnding[];

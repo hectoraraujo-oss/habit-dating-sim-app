@@ -10,6 +10,8 @@ La app encima capas transparentes, de abajo hacia arriba:
 
 Con boina se usa una versión recortada del pelo (`-gorra`), para que no se asome por encima. `exportar.py` la hace y también limpia el borde magenta.
 
+Los objetos de las anécdotas salen de `objetos.png` con `exportar_objetos.py`. Correrlo también vuelve a exportar las capas: regresa `src/assets/look` con git.
+
 Hay seis poses: reposo, cena, picnic, boda, abandono y cancelación. El pelo y los accesorios se dibujaron una sola vez; el script los acomoda en la cabeza de cada pose. `src/ui/look.ts` decide qué capas van y `CharacterArt.tsx` las pinta.
 
 Opciones actuales: pelo corto o largo, boina, bigote, ropa de pintor o deporte, y traje o vestido en la boda.

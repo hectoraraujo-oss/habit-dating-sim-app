@@ -101,7 +101,8 @@ export function LevelScene({ state, character, newLevel, wedding, today, onConti
         <CupidoMascot pose="celebrar" size={96} className="relative mt-1" />
 
         <p className="text-sm text-stone-400">
-          {days} días juntos · {completed} citas cumplidas
+          {days} {days === 1 ? 'día juntos' : 'días juntos'} · {completed}{' '}
+          {completed === 1 ? 'cita cumplida' : 'citas cumplidas'}
         </p>
       </div>
 

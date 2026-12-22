@@ -59,7 +59,7 @@ export function AbandonmentScene({ state, character, today, onClose }: Abandonme
           <p className="text-sm text-stone-400">Esta habitación ahora está libre.</p>
         ) : (
           <p className="text-sm font-semibold text-risk">
-            Bajó a Nivel {character.level}. Completa una misión pronto o se irá de verdad.
+            Bajó a Nivel {character.level}. Cumple una cita pronto o se irá de verdad.
           </p>
         )}
 

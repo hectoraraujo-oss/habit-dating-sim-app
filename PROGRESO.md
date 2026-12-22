@@ -15,7 +15,8 @@ Lo que ya funciona:
 - Cierre de show semanal con ranking, y pestaña Show con álbum de bodas.
 - Mover una cita, una sola vez.
 - App instalable: ícono, pantalla completa y uso sin internet.
-- 193 pruebas, lint y build limpios al 2026-12-22.
+- El regreso: tras 5 días sin abrir la app, un personaje te recibe. Publicado el 2026-12-22.
+- 203 pruebas, lint y build limpios al 2026-12-22.
 
 ## Lo que sigue
 
@@ -30,13 +31,12 @@ Lo que ya funciona:
 
 ## Backlog
 
-Sin orden. La prueba decide.
+El orden propuesto está en `docs/MAPA-MEJORAS.md`. Falta el sí de Hector.
 
 - **Notificaciones:** hoy los mensajes solo se ven al abrir la app. Requiere un servicio externo, porque la app no tiene servidor.
 - **Vida en la casa:** que el personaje reaccione al tocarlo y se mueva según su temperamento.
 - **Volver a vestir** a un personaje ya creado.
 - **Más opciones de look.** Hoy hay 2 por categoría.
-- **Recap de regreso:** que Cupido te reciba cuando vuelves después de días. Era el Bloque 4 del onboarding y nunca se construyó.
 - **Reacciones de Cupido durante el juego** (`src/game/reactionCopy.ts`): son de junio y no tienen la voz de conductor excéntrico.
 - **Sincronizar entre dispositivos.** Requiere servidor.
 

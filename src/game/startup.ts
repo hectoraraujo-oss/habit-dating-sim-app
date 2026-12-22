@@ -16,10 +16,12 @@
 // cancelación de apertura solo pueden venir de flags re-hidratados.
 
 import type { GameState, Mission } from '../types';
+import { comebackFor, registerVisit } from './comeback';
 import { acknowledgeCancellationScene, checkAbandonment } from './engine';
 
 export type StartupScene =
   | { kind: 'abandonment'; characterId: string }
+  | { kind: 'comeback'; characterId: string; days: number }
   | { kind: 'cancellation'; characterId: string; missionId: string };
 
 export interface StartupResult {
@@ -68,6 +70,15 @@ export function buildStartup(initial: GameState, today: string): StartupResult {
         state = acknowledgeCancellationScene(state, character.id);
       }
     }
+  }
+
+  // El regreso solo sale si no hay una pérdida que contar: ese día no hay chistes. La visita se
+  // registra al terminarlo, para que vuelva a salir si se cierra la app a la mitad.
+  const comeback = startupScenes.length === 0 ? comebackFor(state, today) : null;
+  if (comeback) {
+    startupScenes.push({ kind: 'comeback', characterId: comeback.character.id, days: comeback.days });
+  } else {
+    state = registerVisit(state, today);
   }
 
   return { state, startupScenes };

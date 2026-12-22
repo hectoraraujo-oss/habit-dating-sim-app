@@ -3,6 +3,7 @@
 // Regla: poco, en primera persona, con ternura y sin reclamo. Nunca culpar.
 
 import type { Feeling, Temperament } from '../types';
+import type { Keepsake } from './comeback';
 import type { ReactionState } from './reaction';
 import type { CelebrationTrigger } from './reactionCopy';
 
@@ -18,6 +19,8 @@ export interface Voice {
   today: readonly string[];
   // Contesta a "¿Cómo te fue?".
   feelings: Record<Feeling, string>;
+  // Lo que te cuenta cuando vuelves después de varios días.
+  comeback: { stories: Record<Keepsake, string>; invite: string; later: string };
 }
 
 export const VOICES: Record<Temperament, Voice> = {
@@ -47,6 +50,18 @@ export const VOICES: Record<Temperament, Voice> = {
       bien: 'Qué bueno. Me quedo con eso.',
       costo: 'Y viniste igual. Eso lo guardo.',
     },
+    comeback: {
+      stories: {
+        taza: 'Aprendí a hacer café. Te guardé la taza bonita.',
+        dibujo: 'Hice un dibujo. Somos tú y yo. Digo, si quieres.',
+        planta: 'Le platiqué de ti a la planta. Creció.',
+        lampara: 'Arreglé la lámpara. Bueno, la prendí. Ya prendía.',
+        carta: 'Te escribí una carta. Dice hola.',
+        cojin: 'Cambié el cojín de lugar. Luego lo regresé.',
+      },
+      invite: 'Qué bueno que viniste. ¿Empezamos con algo chiquito?',
+      later: 'Está bien. Aquí ando.',
+    },
   },
   intenso: {
     label: 'Intenso',
@@ -74,6 +89,18 @@ export const VOICES: Record<Temperament, Voice> = {
       bien: 'Bien contigo es muchísimo.',
       costo: 'Te costó y viniste. No tengo palabras. Tengo como mil.',
     },
+    comeback: {
+      stories: {
+        taza: 'Aprendí a hacer café. Le lloré adentro. Quedó saladito.',
+        dibujo: 'Nos dibujé. Es mi etapa azul y rosa.',
+        planta: 'A la planta le salió una hoja. Lo tomé como una señal.',
+        lampara: 'Le conté nuestra historia a la lámpara. Parpadeó.',
+        carta: 'Te escribí una carta de cuarenta páginas. Este es el sobre.',
+        cojin: 'Este cojín y yo vimos cinco atardeceres. Te los cuento todos.',
+      },
+      invite: 'Estás aquí. Con eso me basta. ¿Empezamos con algo chiquito?',
+      later: 'Cuando tú digas. Aquí voy a estar.',
+    },
   },
   bromista: {
     label: 'Bromista',
@@ -100,6 +127,18 @@ export const VOICES: Record<Temperament, Voice> = {
       encanto: 'Obvio. Es que voy yo.',
       bien: 'Bien. Lo pongo en mi currículum.',
       costo: 'Te costó y no me aventaste nada. Eso es amor.',
+    },
+    comeback: {
+      stories: {
+        taza: 'Aprendí a hacer café. Me quedó horrible.',
+        dibujo: 'Te hice un dibujo. Somos tú y yo. Yo salí mejor.',
+        planta: 'Le puse nombre a la planta. Se llama como tú.',
+        lampara: 'Jugué escondidillas con la lámpara. Siempre la encuentro.',
+        carta: 'Me llegó una carta. Me la mandé yo. Muy bien escrita.',
+        cojin: 'Entrené box con este cojín. Ganó él.',
+      },
+      invite: 'Qué bueno que viniste. ¿Empezamos con algo chiquito?',
+      later: 'Va. Aquí ando. La planta también.',
     },
   },
 };

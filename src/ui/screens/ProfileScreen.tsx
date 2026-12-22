@@ -133,7 +133,7 @@ export function ProfileScreen({
           <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-ink-soft">Historial</h2>
           {noMissions ? (
             <p className="rounded-lg bg-white p-5 text-center text-sm text-ink-soft">
-              Crea tu primera misión. Las relaciones se construyen con acciones, no con intenciones.
+              Propón tu primera cita. Las relaciones se construyen con acciones, no con intenciones.
             </p>
           ) : (
             <ul className="space-y-2">
