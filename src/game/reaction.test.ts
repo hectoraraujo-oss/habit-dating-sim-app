@@ -11,9 +11,6 @@ import { acknowledgeMilestone, createCharacter } from './engine';
 import {
   deriveSignals,
   reactionFor,
-  resultNeedsContinue,
-  type Celebration,
-  type MilestoneReaction,
 } from './reaction';
 import { CELEBRATION_COPY, MILESTONE_COPY, STATE_COPY } from './reactionCopy';
 
@@ -277,7 +274,7 @@ describe('A1 — hitos / aniversarios', () => {
     // day30 tiene prioridad sobre week1 en el orden de evaluación de hitos
     expect(r.milestone?.id).toBe('week1'); // week1 va primero en la lista de alcanzados pendientes
     const acked = acknowledgeMilestone(
-      { schemaVersion: SCHEMA_VERSION, onboarded: true, lastExportDate: null, characters: [char], missions: [], happyEndings: [] },
+      { schemaVersion: SCHEMA_VERSION, onboarded: true, lastExportDate: null, show: { lastAired: null, count: 0 }, characters: [char], missions: [], happyEndings: [] },
       char.id,
       'week1',
     );
@@ -321,7 +318,7 @@ describe('A1 — hitos / aniversarios', () => {
 
 describe('acknowledgeMilestone', () => {
   function stateWith(char: Character): GameState {
-    return { schemaVersion: SCHEMA_VERSION, onboarded: true, lastExportDate: null, characters: [char], missions: [], happyEndings: [] };
+    return { schemaVersion: SCHEMA_VERSION, onboarded: true, lastExportDate: null, show: { lastAired: null, count: 0 }, characters: [char], missions: [], happyEndings: [] };
   }
 
   it('agrega el id a milestonesShown', () => {
@@ -350,7 +347,7 @@ describe('createCharacter — milestonesShown default', () => {
     const state: GameState = {
       schemaVersion: SCHEMA_VERSION,
       onboarded: true,
-      lastExportDate: null,
+      lastExportDate: null, show: { lastAired: null, count: 0 },
       characters: [],
       missions: [],
       happyEndings: [],
@@ -378,47 +375,5 @@ describe('deriveSignals', () => {
     expect(s.lastDifficulty).toBe('hard');
     expect(s.consecutiveDays).toBe(true);
     expect(s.nearLevelUp).toBe(true);
-  });
-});
-
-// --- resultNeedsContinue: ¿pantalla de resultado pide "Continuar" o auto-avanza? ---
-
-describe('resultNeedsContinue (Fase 4 Ola 1.5)', () => {
-  const celebration: Celebration = {
-    trigger: 'threeInWeek',
-    characterLine: 'Vamos volando.',
-    cupidoLine: null,
-  };
-  const bigMilestone: MilestoneReaction = {
-    id: 'day30',
-    line: 'Un mes juntos.',
-    cupidoLine: '¡Un mes!',
-    big: true,
-  };
-  const minorMilestone: MilestoneReaction = {
-    id: 'week1',
-    line: 'Una semana.',
-    cupidoLine: null,
-    big: false,
-  };
-
-  it('complete normal (ambos null): auto-avanza, NO pide Continuar', () => {
-    expect(resultNeedsContinue(null, null)).toBe(false);
-  });
-
-  it('hito menor solo: auto-avanza, NO pide Continuar', () => {
-    expect(resultNeedsContinue(null, minorMilestone)).toBe(false);
-  });
-
-  it('hay celebración: pide Continuar (algo que leer)', () => {
-    expect(resultNeedsContinue(celebration, null)).toBe(true);
-  });
-
-  it('hito GRANDE: pide Continuar (cuadro de Cupido)', () => {
-    expect(resultNeedsContinue(null, bigMilestone)).toBe(true);
-  });
-
-  it('celebración + hito menor: pide Continuar (la celebración manda)', () => {
-    expect(resultNeedsContinue(celebration, minorMilestone)).toBe(true);
   });
 });

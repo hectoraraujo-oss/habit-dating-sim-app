@@ -28,6 +28,11 @@ export function formatShortDate(isoDate: string): string {
   return SHORT_DATE.format(parseLocal(isoDate));
 }
 
+// "13 dic": para rangos cercanos donde el año sobra.
+export function formatDayMonth(isoDate: string): string {
+  return new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' }).format(parseLocal(isoDate));
+}
+
 // Deadline relativo para listas: "hoy", "mañana", "vencida", o fecha corta
 export function formatDeadline(deadline: string, today: string): string {
   const days = daysBetween(today, deadline);

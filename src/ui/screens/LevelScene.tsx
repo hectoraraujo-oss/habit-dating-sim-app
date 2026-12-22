@@ -15,7 +15,8 @@ import { useEffect } from 'react';
 import type { Character, GameState, Level } from '../../types';
 import { completedMissionsCount, daysTogether } from '../../game/engine';
 import { LEVEL_STAGE } from '../format';
-import { levelSceneFor } from '../sprites';
+import { lookFor, sceneForLevel } from '../look';
+import { CharacterArt } from '../components/CharacterArt';
 import { HeartBurst } from '../components/HeartBurst';
 import { CupidoMascot } from '../components/CupidoMascot';
 import { Button } from '../components/Button';
@@ -56,11 +57,12 @@ export function LevelScene({ state, character, newLevel, wedding, today, onConti
   return (
     <div className="animate-scene-fade-in flex min-h-svh flex-col items-center bg-scene-dark px-4 py-6 text-center text-white">
       <div className="relative w-full max-w-2xl">
-        <img
-          src={levelSceneFor(newLevel)}
+        <CharacterArt
+          name={character.name}
+          look={lookFor(character)}
+          scene={sceneForLevel(newLevel)}
           alt={wedding ? 'Escena de boda' : `Escena de nivel ${newLevel}`}
-          className="animate-scene-image-in max-h-[55svh] w-full rounded-card object-cover"
-          style={{ imageRendering: 'pixelated' }}
+          className="animate-scene-image-in max-h-[55svh] w-full rounded-card"
         />
       </div>
 
@@ -75,14 +77,14 @@ export function LevelScene({ state, character, newLevel, wedding, today, onConti
               💍 ¡Boda!
             </h1>
             <p className="text-lg font-semibold text-pink-300">
-              {character.name} — {LEVEL_STAGE[3]}
+              {character.name}: {LEVEL_STAGE[3]}
             </p>
             <p className="max-w-md text-stone-300">
-              "Lo lograste. {days} días y nunca me soltaste. Este hábito ya es parte de ti — y yo
+              "Lo lograste. {days} días y nunca me soltaste. Este hobby ya es parte de ti, y yo
               también. Hasta siempre."
             </p>
             <p className="text-sm text-stone-400">
-              Tu historia queda guardada en Happy Endings. La habitación queda libre.
+              Tu boda queda en el álbum del show. Su piso queda libre.
             </p>
           </>
         ) : (
@@ -99,7 +101,7 @@ export function LevelScene({ state, character, newLevel, wedding, today, onConti
         <CupidoMascot pose="celebrar" size={96} className="relative mt-1" />
 
         <p className="text-sm text-stone-400">
-          {days} días juntos · {completed} misiones completadas
+          {days} días juntos · {completed} citas cumplidas
         </p>
       </div>
 

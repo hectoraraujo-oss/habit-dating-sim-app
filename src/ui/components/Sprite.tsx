@@ -1,5 +1,6 @@
 import type { Character } from '../../types';
-import { spriteFor } from '../sprites';
+import { lookFor } from '../look';
+import { CharacterArt } from './CharacterArt';
 
 interface SpriteProps {
   character: Character;
@@ -15,8 +16,8 @@ interface SpriteProps {
   idle?: boolean;
 }
 
-// Placeholder de sprite pixel-art. La versión "triste" (en riesgo / escenas de
-// penalización) se simula con escala de grises hasta tener assets dedicados.
+// Retrato del personaje en reposo. La versión "triste" (en riesgo / escenas de
+// penalización) se simula con escala de grises.
 export function Sprite({
   character,
   size = 96,
@@ -27,13 +28,11 @@ export function Sprite({
   // El suspiro triste (at-risk) tiene prioridad sobre la respiración idle: nunca corren juntos.
   const motionClass = sigh ? 'animate-sigh' : idle ? 'animate-idle-breathe' : '';
   return (
-    <img
-      src={spriteFor(character)}
-      alt={character.name}
-      width={size}
-      height={size}
+    <CharacterArt
+      name={character.name}
+      look={lookFor(character)}
       className={`${sad ? 'opacity-80 grayscale' : ''} ${motionClass}`.trim()}
-      style={{ imageRendering: 'pixelated' }}
+      style={{ width: size, height: size }}
     />
   );
 }

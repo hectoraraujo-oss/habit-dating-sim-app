@@ -1,8 +1,8 @@
 // Cupido, el presentador del onboarding (voz Dr. Hakim, decisión P7-d).
 //
-// PUNTO ÚNICO DE ARTE: cada pose es un PNG de 64x64 en pixel art (src/assets/cupido-*.png),
-// dibujado desde una misma base (fuentes por capa en art/sprites/). Ningún otro archivo conoce
-// el arte de Cupido: todos consumen <Cupido pose=... />.
+// PUNTO ÚNICO DE ARTE: cada pose es un PNG transparente (src/assets/cupido-*.png), un corazón
+// con sombrero, conductor de programa de variedades (fuentes en art/capas/). Ningún otro
+// archivo conoce el arte de Cupido: todos consumen <Cupido pose=... />.
 
 import cupidoSaludo from '../../assets/cupido-saludo.png';
 import cupidoExplicar from '../../assets/cupido-explicar.png';
@@ -37,10 +37,6 @@ const POSE_LABEL: Record<CupidoPose, string> = {
   despedida: 'despedida',
 };
 
-// El arte mide 64x64. A partir de ese tamaño se escala con píxeles nítidos; por debajo
-// (franja del tutorial) se suaviza para no perder el contorno al reducir.
-const ART_SIZE = 64;
-
 interface CupidoProps {
   pose: CupidoPose;
   size?: number;
@@ -55,11 +51,7 @@ export function Cupido({ pose, size = 128 }: CupidoProps) {
       height={size}
       draggable={false}
       className="select-none"
-      style={{
-        width: size,
-        height: size,
-        imageRendering: size >= ART_SIZE ? 'pixelated' : 'auto',
-      }}
+      style={{ width: size, height: size }}
     />
   );
 }

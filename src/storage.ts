@@ -20,6 +20,7 @@ export function createEmptyState(): GameState {
     onboarded: false,
     // Nunca se ha exportado un respaldo todavía.
     lastExportDate: null,
+    show: { lastAired: null, count: 0 },
     characters: [],
     missions: [],
     happyEndings: [],
@@ -40,6 +41,7 @@ function normalizeLoaded(state: GameState): GameState {
     // null al leer (igual que onboarded) — sin subir SCHEMA_VERSION. Si ya viene como string
     // ISO (garantizado por isValidState) se conserva tal cual.
     lastExportDate: typeof state.lastExportDate === 'string' ? state.lastExportDate : null,
+    show: state.show ?? { lastAired: null, count: 0 },
     // A1 (motor de reactividad, P8-a): respaldos viejos no tienen milestonesShown. Se
     // inyecta [] al leer, igual que onboarded — sin subir SCHEMA_VERSION. Si el campo ya
     // viene como array (de strings, garantizado por isValidCharacter) se conserva tal cual.
@@ -102,7 +104,20 @@ function isValidCharacter(value: unknown): value is Character {
     // A1 (P8-a): milestonesShown es opcional para no rechazar respaldos viejos (igual que
     // onboarded: la migración suave lo inyecta al leer). PERO si está presente debe ser un
     // array de strings; un tipo inválido SÍ rechaza el respaldo (coherente con C1).
-    isMilestonesShown(value.milestonesShown)
+    isMilestonesShown(value.milestonesShown) &&
+    isLook(value.look)
+  );
+}
+
+// Ausente (partida anterior al vestidor) = válido; presente debe tener opciones conocidas.
+function isLook(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (!isRecord(value) || !Array.isArray(value.accessories)) return false;
+  return (
+    ['corto', 'largo'].includes(value.hair as string) &&
+    value.accessories.every((a) => a === 'boina' || a === 'bigote') &&
+    ['pintor', 'deporte'].includes(value.outfit as string) &&
+    ['traje', 'vestido'].includes(value.wedding as string)
   );
 }
 
@@ -124,7 +139,8 @@ function isValidMission(value: unknown): value is Mission {
     typeof value.status === 'string' &&
     MISSION_STATUSES.includes(value.status) &&
     (value.completedDate === null || isIsoDate(value.completedDate)) &&
-    (value.heartsAwarded === null || isFiniteNumber(value.heartsAwarded))
+    (value.heartsAwarded === null || isFiniteNumber(value.heartsAwarded)) &&
+    (value.moved === undefined || typeof value.moved === 'boolean')
   );
 }
 
@@ -147,6 +163,7 @@ function isValidState(value: unknown): value is GameState {
     // migración suave lo inyecta null). Presente debe ser null o fecha ISO real; otro tipo
     // (number, string no-fecha…) rechaza el respaldo, coherente con C1.
     isLastExportDate(state.lastExportDate) &&
+    isShow(state.show) &&
     Array.isArray(state.characters) &&
     state.characters.every(isValidCharacter) &&
     Array.isArray(state.missions) &&
@@ -159,6 +176,16 @@ function isValidState(value: unknown): value is GameState {
 // Ausente (respaldo viejo) o null = válido; presente debe ser fecha ISO real. Otro tipo rechaza.
 function isLastExportDate(value: unknown): boolean {
   return value === undefined || value === null || isIsoDate(value);
+}
+
+// Ausente (respaldo viejo) = válido.
+function isShow(value: unknown): boolean {
+  if (value === undefined) return true;
+  return (
+    isRecord(value) &&
+    (value.lastAired === null || isIsoDate(value.lastAired)) &&
+    isFiniteNumber(value.count)
+  );
 }
 
 export function saveState(state: GameState, storage: StorageLike = defaultStorage()): void {

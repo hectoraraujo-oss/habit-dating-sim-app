@@ -13,7 +13,8 @@ import type { Character, Mission } from '../../types';
 import { DIFFICULTY_LABEL } from '../format';
 import { HeartsBar } from '../components/HeartsBar';
 import { Button } from '../components/Button';
-import { CANCELLATION_SCENE } from '../sprites';
+import { lookFor } from '../look';
+import { CharacterArt } from '../components/CharacterArt';
 
 interface CancellationSceneProps {
   character: Character;
@@ -47,11 +48,12 @@ export function CancellationScene({ character, mission, auto, onClose }: Cancell
   return (
     <div className="flex min-h-svh flex-col items-center bg-stone-100 px-4 py-6 text-center">
       {/* La ilustración vira a grayscale con una transición de ~300ms — no salta, no pop. */}
-      <img
-        src={CANCELLATION_SCENE}
+      <CharacterArt
+        name={character.name}
+        look={lookFor(character)}
+        scene="cancelacion"
         alt="Escena de cancelación"
-        className="max-h-[45svh] w-full max-w-2xl rounded-card object-cover grayscale transition-[filter] duration-[300ms] ease-[var(--ease-in-quiet)]"
-        style={{ imageRendering: 'pixelated' }}
+        className="max-h-[45svh] w-full max-w-2xl rounded-card grayscale transition-[filter] duration-[300ms] ease-[var(--ease-in-quiet)]"
       />
 
       <p className="mt-6 max-w-md text-lg text-ink">
@@ -72,7 +74,7 @@ export function CancellationScene({ character, mission, auto, onClose }: Cancell
         className="mt-6 font-display text-3xl font-extrabold text-danger transition-opacity duration-[400ms] ease-[var(--ease-in-quiet)]"
         style={{ opacity: revealed ? 1 : 0 }}
       >
-        −{penalty} 💕
+        −{penalty} corazones
       </p>
 
       <div className="mt-4 w-full max-w-xs">

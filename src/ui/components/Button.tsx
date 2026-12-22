@@ -38,11 +38,11 @@ const VARIANT: Record<ButtonVariant, { face: string; rest: string; text: string 
   primary: {
     face: 'var(--color-primary)',
     rest: '0 4px 0 var(--color-primary-press), inset 0 1px 0 rgb(255 255 255 / 0.25)',
-    text: '#ffffff',
+    text: 'var(--color-ink)',
   },
   secondary: {
     face: 'var(--color-surface)',
-    rest: '0 4px 0 var(--color-border), inset 0 1px 0 rgb(255 255 255 / 0.6)',
+    rest: '0 4px 0 var(--color-night), inset 0 1px 0 rgb(255 255 255 / 0.6)',
     text: 'var(--color-ink)',
   },
   destructive: {
@@ -95,13 +95,14 @@ export function Button({
       style={{
         backgroundColor: v.face,
         color: v.text,
+        border: `3px solid ${variant === 'destructive' ? 'var(--color-danger)' : 'var(--color-night)'}`,
         borderRadius: 'var(--radius-cta)',
         boxShadow: restShadow,
       }}
       className={[
         // Alto táctil generoso (py-4 mínimo), texto Baloo 2 bold, centrado. El font-bold +
         // font-body (Baloo 2) viene del chrome; aquí lo fijamos por si el contexto lo baja.
-        'inline-flex w-full items-center justify-center px-6 py-4 text-lg font-bold',
+        'inline-flex w-full items-center justify-center px-6 py-3 text-lg font-bold',
         'font-body select-none disabled:cursor-not-allowed',
         className,
       ]

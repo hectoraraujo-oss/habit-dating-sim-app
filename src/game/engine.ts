@@ -18,6 +18,7 @@
 
 import type {
   Character,
+  CharacterLook,
   Difficulty,
   GameState,
   HappyEnding,
@@ -133,7 +134,12 @@ export type CreateCharacterResult =
   | { ok: true; state: GameState; character: Character }
   | { ok: false; error: 'no_free_slot' };
 
-export function createCharacter(state: GameState, name: string, today: string): CreateCharacterResult {
+export function createCharacter(
+  state: GameState,
+  name: string,
+  today: string,
+  look?: CharacterLook,
+): CreateCharacterResult {
   const slot = freeSlots(state)[0];
   if (slot === undefined) return { ok: false, error: 'no_free_slot' };
   const character: Character = {
@@ -149,6 +155,7 @@ export function createCharacter(state: GameState, name: string, today: string): 
     pendingAbandonmentScene: false,
     pendingCancellationScene: false,
     milestonesShown: [],
+    ...(look && { look }),
   };
   return { ok: true, state: { ...state, characters: [...state.characters, character] }, character };
 }
@@ -339,6 +346,26 @@ export function rescheduleMission(
   if (!created.ok) return { ok: false, error: 'mission_not_found' };
 
   return { ok: true, state: created.state, penalty: cancelled.penalty, newMission: created.mission };
+}
+
+export type PostponeMissionResult =
+  | { ok: true; state: GameState }
+  | { ok: false; error: 'mission_not_found' | 'mission_not_pending' | 'already_moved' | 'deadline_in_past' };
+
+// Mover la cita (decisión de Hector, 2026-12-22): sin costo y una sola vez por misión.
+// No toca el reloj de abandono: mover no es cumplir.
+export function postponeMission(
+  state: GameState,
+  missionId: string,
+  newDeadline: string,
+  today: string,
+): PostponeMissionResult {
+  const mission = state.missions.find((m) => m.id === missionId);
+  if (!mission) return { ok: false, error: 'mission_not_found' };
+  if (mission.status !== 'pending') return { ok: false, error: 'mission_not_pending' };
+  if (mission.moved) return { ok: false, error: 'already_moved' };
+  if (daysBetween(today, newDeadline) < 0) return { ok: false, error: 'deadline_in_past' };
+  return { ok: true, state: patchMission(state, missionId, { deadline: newDeadline, moved: true }) };
 }
 
 function failMission(state: GameState, mission: Mission): GameState {
