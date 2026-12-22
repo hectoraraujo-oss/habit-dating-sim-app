@@ -1,29 +1,24 @@
-// Secuencia de intro de Cupido: los 6 cuadros de flujo-y-guion §2, click para avanzar.
-// "saltar intro ›" salta directo al tutorial (onDone), nunca se salta crear el primer
-// hábito. Al pasar el último cuadro, onDone encadena al tutorial guiado.
+// Apertura del episodio 1. "Saltar intro" va directo al casting: crear el primer personaje
+// nunca se salta.
 
 import { useState } from 'react';
 import { PresenterDialog } from '../components/PresenterDialog';
-import { INTRO_FRAMES } from './script';
+import { INTRO_FRAMES, TUTORIAL_BADGE } from './script';
 
-interface PresenterIntroProps {
-  onDone: () => void;
-}
-
-export function PresenterIntro({ onDone }: PresenterIntroProps) {
+export function PresenterIntro({ onDone }: { onDone: () => void }) {
   const [index, setIndex] = useState(0);
   const frame = INTRO_FRAMES[index];
-
-  function advance() {
-    if (index < INTRO_FRAMES.length - 1) {
-      setIndex(index + 1);
-    } else {
-      onDone();
-    }
-  }
+  const last = index === INTRO_FRAMES.length - 1;
 
   return (
-    <PresenterDialog pose={frame.pose} onAdvance={advance} onSkip={onDone}>
+    <PresenterDialog
+      pose={frame.pose}
+      telop={frame.telop}
+      badge={TUTORIAL_BADGE}
+      cta={last ? '¡Al casting!' : 'Seguir'}
+      onAdvance={() => (last ? onDone() : setIndex(index + 1))}
+      onSkip={onDone}
+    >
       {frame.text}
     </PresenterDialog>
   );

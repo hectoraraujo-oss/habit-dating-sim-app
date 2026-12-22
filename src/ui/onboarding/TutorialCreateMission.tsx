@@ -26,12 +26,12 @@ function coachFor(step: MissionTutorialStep, name: string): { pose: CupidoPose; 
     case 'name':
       return {
         pose: 'explicar',
-        text: `Una misión es un acto concreto de amor por ${name}. Sé específic@: la pasión está en los detalles. ¿Qué harás?`,
+        text: `¡Ronda dos! Una cita es algo concreto que harás con ${name}. La pasión está en los detalles. ¿Cuál es el plan?`,
       };
     case 'difficulty':
       return {
         pose: 'explicar',
-        text: '¿Qué tan difícil? Sé honest@, te lo ruego: lo difícil da más amor, pero solo si de verdad cumples.',
+        text: '¿Qué tan difícil? La verdad, te lo ruego: lo difícil da más amor, pero solo si de verdad cumples.',
       };
     case 'deadline':
       return {
@@ -41,7 +41,7 @@ function coachFor(step: MissionTutorialStep, name: string): { pose: CupidoPose; 
     case 'reward':
       return {
         pose: 'corazon',
-        text: '¿Ves esos corazones? Es el amor que te espera. Y sí, cambiar la fecha después duele. ¡Promete solo lo que sientas de verdad!',
+        text: '¿Ves esos corazones? ¡Es el premio! La fecha se puede mover una sola vez, así que promete lo que sientas de verdad.',
       };
   }
 }

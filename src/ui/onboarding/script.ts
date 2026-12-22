@@ -1,43 +1,56 @@
-// Guion de Cupido para el onboarding (voz Dr. Hakim, aprobada por Hector 2026-06-13, P7-d).
-// Texto EXACTO de flujo-y-guion §2 (intro) y §3 (handoff). No editar el copy sin re-aprobar.
+// Guion de Cupido para el tutorial, contado como el episodio 1 de un reality: conductor
+// excéntrico de programa japonés con la intensidad de un terapeuta de pareja.
 
 import type { CupidoPose } from '../components/Cupido';
 
 export interface PresenterFrame {
   pose: CupidoPose;
+  telop: string;
   text: string;
 }
 
-// 6 cuadros de intro. El pacto se reparte en los cuadros 4-6 para no caer de golpe.
+export const TUTORIAL_BADGE = 'Episodio 1';
+
 export const INTRO_FRAMES: readonly PresenterFrame[] = [
   {
     pose: 'saludo',
-    text: '¡Ahhh! Una nueva alma decidida a transformarse. Soy Cupido, maestro del amor. Y tú, tú serás mi próxima obra maestra.',
+    telop: '¡En vivo!',
+    text: '¡Damas, caballeros y procrastinadores! ¡Bienvenidos al único reality donde el amor SÍ se cumple! Soy Cupido, su anfitrión. ¿Y el concursante de esta temporada? ¡Tú!',
   },
   {
     pose: 'explicar',
-    text: 'Esto no es una triste lista de pendientes. ¡Por favor! Es un escenario donde cada hábito que deseas se vuelve alguien: alguien que vive, respira y te espera.',
+    telop: '¡Corten!',
+    text: '¿Una lista de pendientes? ¡Saquen eso de mi foro! Aquí cada hobby es alguien. Alguien que respira, se arregla para ti y te espera.',
   },
   {
     pose: 'explicar',
-    text: 'Tú decides el reparto. ¿Ejercicio? ¿Lectura? ¿Meditar? Le pones nombre y se muda contigo. Tres habitaciones, tres romances posibles.',
+    telop: 'La casa',
+    text: 'Tres pisos. Tres romances. Tú armas el elenco: le pones nombre, lo vistes y se muda contigo. Cuando te extrañe, te va a escribir al celular.',
   },
   {
     pose: 'corazon',
-    text: 'Cada promesa que cumples es una caricia al corazón. Yo lo llamo amor; aquí se mide en corazones. Y el amor, querido, hace crecer la relación.',
+    telop: 'Las reglas',
+    text: 'Cada cita que cumples… ¡PUM! ¡Corazones! El público enloquece. ¿No llegas? Puedes mover la cita una sola vez. Y si la dejas ir, hay corazones que se pierden.',
   },
   {
     pose: 'celebrar',
-    text: 'Y si llegan juntos hasta el final… ¡BODA! Ese hábito ya es parte de ti, para siempre. ¡Ah, no existe final más glorioso! …Me emociono, lo sé.',
+    telop: '¡Boooda!',
+    text: 'Si llegan juntos hasta el final, ¡se casan! ¡Sugoi! Ese hobby ya es tuyo para siempre. Perdón, se me metió un confeti en el ojo.',
   },
   {
     pose: 'serena',
-    text: 'Pero el amor verdadero es de verdad: si la abandonas demasiado, la relación se enfría, y un día se marcha. No para asustarte, sino porque esto importa. ¡Ahora ven! Tu primer romance espera.',
+    telop: 'Ahora, en serio',
+    text: 'Si dejas plantado a tu amor demasiado tiempo, se enfría. Y un día se va. Te lo digo porque esto importa.',
+  },
+  {
+    pose: 'saludo',
+    telop: 'Cada domingo',
+    text: '¡Cierre de show! Veremos a quién le diste más atención, a quién olvidaste… y la tabla. ¡LA TABLA! Pero primero, el casting.',
   },
 ];
 
-// Cuadro final a pantalla completa (cierre simétrico con la intro).
 export const HANDOFF_FRAME: PresenterFrame = {
   pose: 'despedida',
-  text: 'Y con esto… ¡ya sabes amar en este mundo! Me retiro, pero jamás lejos: apareceré en los momentos que de verdad importan. El resto, alma valiente, depende de ti. ¡Ve! Y… cumple.',
+  telop: '¡Comerciales!',
+  text: '¡Eso es todo por hoy! Nos vemos el domingo en el cierre de show. Mientras tanto te estaré viendo. Siempre. Desde muy cerca. ¡Ve, concursante! Y… ¡CUMPLE!',
 };

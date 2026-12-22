@@ -92,8 +92,8 @@ export function HeartsBar({
           style={{ width: `${ratio * 100}%` }}
         />
       </div>
-      <p className={`mt-1 text-xs ${atRisk ? 'text-risk-strong' : 'text-love'}`}>
-        💕 {shownCurrent}/{progress.total} para Nivel {character.level + 1}
+      <p className={`mt-1 text-sm font-semibold ${atRisk ? 'text-risk-strong' : 'text-love'}`}>
+        {shownCurrent} de {progress.total} corazones para el nivel {character.level + 1}
       </p>
     </div>
   );

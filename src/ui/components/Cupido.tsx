@@ -1,27 +1,31 @@
-// Placeholder de Cupido, el presentador del onboarding (voz Dr. Hakim, decisión P7-d).
+// Cupido, el presentador del onboarding (voz Dr. Hakim, decisión P7-d).
 //
-// PUNTO ÚNICO DE ARTE: hoy cada pose es un recuadro con emoji + etiqueta. Cuando Hector
-// entregue los 6 PNG (P2), basta con:
-//   1. importar los PNG aquí (como hace src/ui/sprites.ts),
-//   2. mapearlos en CUPIDO_ART por pose,
-//   3. cambiar el render a <img src={CUPIDO_ART[pose]} ... />.
-// Ningún otro archivo conoce el arte de Cupido: todos consumen <Cupido pose=... />.
+// PUNTO ÚNICO DE ARTE: cada pose es un PNG transparente (src/assets/cupido-*.png), un corazón
+// con sombrero, conductor de programa de variedades (fuentes en art/capas/). Ningún otro
+// archivo conoce el arte de Cupido: todos consumen <Cupido pose=... />.
+
+import cupidoSaludo from '../../assets/cupido-saludo.png';
+import cupidoExplicar from '../../assets/cupido-explicar.png';
+import cupidoCorazon from '../../assets/cupido-corazon.png';
+import cupidoCelebrar from '../../assets/cupido-celebrar.png';
+import cupidoSerena from '../../assets/cupido-serena.png';
+import cupidoDespedida from '../../assets/cupido-despedida.png';
 
 export type CupidoPose =
   | 'saludo' // abrir intro y pantalla de inicio
   | 'explicar' // exponer concepto
   | 'corazon' // hablar del amor / los corazones
   | 'celebrar' // boda / subida de nivel
-  | 'serena' // decir el riesgo sin asustar
+  | 'serena' // decir el riesgo sin asustar (pérdida: digna, nunca festiva)
   | 'despedida'; // handoff final
 
-const POSE_EMOJI: Record<CupidoPose, string> = {
-  saludo: '👋',
-  explicar: '🎭',
-  corazon: '💘',
-  celebrar: '🎉',
-  serena: '🌙',
-  despedida: '🙇',
+const CUPIDO_ART: Record<CupidoPose, string> = {
+  saludo: cupidoSaludo,
+  explicar: cupidoExplicar,
+  corazon: cupidoCorazon,
+  celebrar: cupidoCelebrar,
+  serena: cupidoSerena,
+  despedida: cupidoDespedida,
 };
 
 const POSE_LABEL: Record<CupidoPose, string> = {
@@ -40,19 +44,14 @@ interface CupidoProps {
 
 export function Cupido({ pose, size = 128 }: CupidoProps) {
   return (
-    <div
-      className="flex select-none flex-col items-center justify-center rounded-xl border-2 border-dashed border-pink-400 bg-pink-100 text-pink-600"
+    <img
+      src={CUPIDO_ART[pose]}
+      alt={`Cupido (${POSE_LABEL[pose]})`}
+      width={size}
+      height={size}
+      draggable={false}
+      className="select-none"
       style={{ width: size, height: size }}
-      aria-label={`Cupido (${POSE_LABEL[pose]})`}
-      role="img"
-    >
-      <span style={{ fontSize: size * 0.38, lineHeight: 1 }}>{POSE_EMOJI[pose]}</span>
-      <span className="mt-1 font-mono font-bold" style={{ fontSize: Math.max(9, size * 0.1) }}>
-        Cupido
-      </span>
-      <span className="font-mono opacity-70" style={{ fontSize: Math.max(8, size * 0.085) }}>
-        [{POSE_LABEL[pose]}]
-      </span>
-    </div>
+    />
   );
 }

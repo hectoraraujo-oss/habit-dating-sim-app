@@ -3,11 +3,12 @@
 // nombre que se escribe. "Cancelar" queda oculto (tutorial), el campo nombre va resaltado.
 
 import { useState } from 'react';
+import type { CharacterLook } from '../../types';
 import { CreateCharacterScreen } from '../screens/CreateCharacterScreen';
 import { CoachStrip } from './CoachStrip';
 
 interface TutorialCreateCharacterProps {
-  onConfirm: (name: string) => void;
+  onConfirm: (name: string, look: CharacterLook) => void;
 }
 
 export function TutorialCreateCharacter({ onConfirm }: TutorialCreateCharacterProps) {
@@ -15,8 +16,8 @@ export function TutorialCreateCharacter({ onConfirm }: TutorialCreateCharacterPr
   const typed = name.trim();
 
   const text = typed
-    ? `¡${typed}! Un nombre precioso. En cuanto confirmes, se mudará a una de tus tres habitaciones.`
-    : '¡El momento ha llegado! Escribe el hábito que anhelas. Lo que escribas será su nombre, su identidad, su alma.';
+    ? `¡¡${typed}!! ¡Qué nombre! Ahora vístelo como se merece y confirma.`
+    : '¡Redoble de tambores! Escribe el hobby que anhelas. Ese será su nombre, ¡y lo llevará en la cara!';
 
   return (
     <>

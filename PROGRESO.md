@@ -1,6 +1,10 @@
 # PROGRESO — Habit Dating Sim
 
-## Estado actual: Fase 4 Ola 6 "feel Duolingo" — Cupido mascota al frente + confeti de hito (P4 + §5). Dos piezas, sin tocar lógica de escenas ni la economía del juego: (A) **Cupido como Duo** — nuevo `src/ui/components/CupidoMascot.tsx` que eleva a Cupido de LÍNEA DE TEXTO a SPRITE reactivo al frente. En CELEBRACIÓN entra con spring (`stiffness 400, damping 16`) + un "bob" idle suave (`y:[0,-4,0]`, ~2s loop) mientras está presente, como Duo. Montado en MissionResultScreen (cuadro de hito grande, pose 'corazon'; bocadillo de celebración R3 con línea de Cupido, pose 'celebrar') y LevelScene (pose 'celebrar', nivel y boda). En PÉRDIDA (AbandonmentScene) entra SOBRIO vía `tone="loss"`: ease-in lento sin overshoot, SIN bob idle, pose 'serena' — consuelo digno, nunca festivo (80/20). `useReducedMotion()` de motion/react: sin spring ni bob. (B) **Confeti de hito** — nuevo `src/ui/confetti.ts` que envuelve canvas-confetti con `disableForReducedMotion:true` en cada llamada y dispara DESPUÉS del pop del sprite (T≈200ms): MEDIO al subir de nivel (~80 partículas, love+primary+blanco, spread 70, una descarga), MÁXIMO en boda (dos descargas escalonadas 0/250ms desde x:0.2 y x:0.8, ~120 c/u, milestone+love+blanco), ENCIMA del heart-burst CSS. Completar misión normal y la PÉRDIDA: CERO confeti (80/20 inviolable). Timers limpiados en cleanup. **172 tests verdes, lint y build limpios.** NO se tocó git. Siguiente: Olas 7-8 (spring de hearts bar, stagger del Home, AnimatePresence) y verificación manual del Director.
+## Estado actual: La casa con el celular adentro + show semanal (2026-12-22). La casa de tres pisos reemplaza al Home; cada personaje tiene su cuarto (`RoomScreen`) y su chat (`ChatScreens`), y las citas se resuelven en `CitaCard` (reemplaza a CompleteMissionScreen). Regla nueva: mover la cita gratis, una sola vez (`postponeMission`). Tutorial contado como episodio 1 de un reality. Cierre de show cada domingo (`src/game/show.ts`, `WeeklyShow`): estrella, quien quedó en el olvido y la tabla; cubre de domingo a sábado, ordena por citas cumplidas y desempata con corazones, y no quita corazones. Pestaña Show: semana en curso, repetición y álbum de bodas. Personajes por capas con vestidor y Cupido corazón. **181 tests verdes, lint y build limpios.** App instalable (PWA con `vite-plugin-pwa`): ícono de Cupido, pantalla completa y uso sin internet. Las imágenes fuente de `art/capas` no se suben al repo. Siguiente: semana de prueba en el celular de Hector y ajustes al guion de Cupido.
+
+## Estado anterior: Arte real de Cupido (6 poses + fondo de la intro). Cupido dejó de ser el recuadro con emoji: ahora es un chibi en pixel art de 64x64 (pelo dorado de rizos, alas blancas, túnica con corazón, paleta rosa de la app), dibujado con el MCP `pixel-art`. Hector aprobó la base con la pose de prueba antes de dibujar el resto. Poses: saludo, explicar, corazon, celebrar, serena (sobria y digna, sin chispas, por la regla 80/20) y despedida. Fondo `fondo-intro.png` (128x128, cielo rosa, nubes y corazones suaves). Conectado en `Cupido.tsx` (punto único) y en `PresenterDialog.tsx` (fondo). **172 tests verdes, lint y build limpios.** NO se tocó git. Hector aprobó cómo se ve en el navegador (2026-12-14). Siguiente: commit/PR cuando Hector lo pida.
+
+## Estado anterior: Fase 4 Ola 6 "feel Duolingo" — Cupido mascota al frente + confeti de hito (P4 + §5). Dos piezas, sin tocar lógica de escenas ni la economía del juego: (A) **Cupido como Duo** — nuevo `src/ui/components/CupidoMascot.tsx` que eleva a Cupido de LÍNEA DE TEXTO a SPRITE reactivo al frente. En CELEBRACIÓN entra con spring (`stiffness 400, damping 16`) + un "bob" idle suave (`y:[0,-4,0]`, ~2s loop) mientras está presente, como Duo. Montado en MissionResultScreen (cuadro de hito grande, pose 'corazon'; bocadillo de celebración R3 con línea de Cupido, pose 'celebrar') y LevelScene (pose 'celebrar', nivel y boda). En PÉRDIDA (AbandonmentScene) entra SOBRIO vía `tone="loss"`: ease-in lento sin overshoot, SIN bob idle, pose 'serena' — consuelo digno, nunca festivo (80/20). `useReducedMotion()` de motion/react: sin spring ni bob. (B) **Confeti de hito** — nuevo `src/ui/confetti.ts` que envuelve canvas-confetti con `disableForReducedMotion:true` en cada llamada y dispara DESPUÉS del pop del sprite (T≈200ms): MEDIO al subir de nivel (~80 partículas, love+primary+blanco, spread 70, una descarga), MÁXIMO en boda (dos descargas escalonadas 0/250ms desde x:0.2 y x:0.8, ~120 c/u, milestone+love+blanco), ENCIMA del heart-burst CSS. Completar misión normal y la PÉRDIDA: CERO confeti (80/20 inviolable). Timers limpiados en cleanup. **172 tests verdes, lint y build limpios.** NO se tocó git. Siguiente: Olas 7-8 (spring de hearts bar, stagger del Home, AnimatePresence) y verificación manual del Director.
 
 ## Estado anterior: Fase 4 Ola 5 "feel Duolingo" — la FIRMA (botón 3D + Baloo 2). Dos piezas, sin rediseñar pantallas ni tocar lógica: (A) tipografía Baloo 2 cargada local vía `@fontsource` (pesos 500/600/700/800), `--font-body` y `--font-sans` mapeados a Baloo 2 (chrome redondo, peso base medium), `--radius-card` 0.75rem→1rem; la mono pixel `--font-display` y el pixel art NO se tocan (identidad); (B) botón 3D estilo Duolingo (`src/ui/components/Button.tsx`, `motion.button`): cara primary + borde inferior 3D sólido de 4px (`--shadow-btn-3d`) que colapsa al presionar mientras la cara baja 4px (`whileTap`, spring stiffness 600/damping 20), con variantes primary/secondary/destructive y `useReducedMotion()`. Aplicado como drop-in a TODOS los CTA primarios (LO HICE, Continuar, Crear personaje/misión, Iniciar partida, Empezar, Crear nueva misión); los CTA sobrios de pérdida (Aceptar la pérdida, Entendido de cancelación/abandono) usan `variant="secondary"` sin fiesta y Eliminar usa `variant="destructive"`. **172 tests verdes, lint y build (tsc+vite) limpios.** NO se tocó git. Siguiente: Olas 6-8 (Cupido-Duo + confeti, springs, AnimatePresence) y verificación manual del Director. (La Ola 4 dejó de ser la última visual: la dirección "feel Duolingo" abrió Olas 5-8.)
 
@@ -167,6 +171,31 @@ Decisiones menores tomadas al implementar (documentadas, sin objeción de Hector
 - Estadísticas de racha y consistencia
 
 ## Historial de sesiones
+
+### 2026-12-14: Arte real de Cupido (6 poses + fondo de la intro)
+- Dibujado con el MCP `pixel-art` (sin dependencias nuevas). Lienzos de 64x64 para Cupido y
+  128x128 para el fondo. Fuentes en `art/sprites/`: `cupido-base.png` (alas, cuerpo, cabeza,
+  pelo, mejillas) + una capa por pose (`capa-<pose>.png`: ojos, boca, brazos, accesorios). Cada
+  pose final es base + capa; así las seis comparten silueta. Finales copiados a `src/assets/`
+  (`cupido-<pose>.png`, `fondo-intro.png`). `art/sprites/cupido-poses.png` es la lámina de las 6.
+- Paleta: contorno #3a2230, piel #ffe3d3, pelo #f7c948/#d99a2b/#fff1a8, alas y túnica blancas
+  con sombra #f9c6dc/#fbcfe2, rosas de la app #ec4899 y #e11d80, mejillas #f9a8c4.
+- Poses: **saludo** (mano arriba), **explicar** (dedo índice arriba, boca abierta, cejas),
+  **corazon** (sostiene un corazón grande, ojos felices), **celebrar** (dos brazos arriba, boca
+  abierta, corazoncitos y destellos), **serena** (brazos quietos, ojos cerrados en calma, boca
+  tranquila, CERO chispas: consuelo digno para la pérdida), **despedida** (adiós con guiño y un
+  corazón que se va).
+- Proceso: Hector aprobó paleta y silueta con la pose 'saludo' antes de dibujar el resto.
+- **Cupido.tsx:** importa los 6 PNG y pinta `<img>`; `image-rendering: pixelated` desde 64 px
+  (abajo de eso, como en la franja del tutorial de 56 px, se suaviza para no perder contorno).
+  Mantiene `alt="Cupido (<pose>)"`. Tamaños existentes (56-160) no cambiaron.
+- **PresenterDialog.tsx:** fondo `fondo-intro.png` a escala fija x3 (384 px, cercana a la de
+  Cupido), repetido a lo ancho y pegado abajo; arriba sigue el rosa #fbcfe8 de la primera franja.
+  Se probó primero con `cover` y en celular las nubes quedaban gigantes y tapadas por el cuadro.
+- Verificado en navegador (escritorio y celular 375x812): pantalla de inicio e intro cambian de
+  pose en cada cuadro, sin errores en consola. **172 tests verdes, lint y build limpios.** NO git.
+- **Hector aprobó el resultado en el navegador (2026-12-14).** Pendiente: ver 'serena' en la
+  escena de abandono real (requiere 21 días sin actividad) y commit/PR cuando Hector lo pida.
 
 ### 2026-06-14: Fase 4 Ola 6 feel Duolingo — Cupido mascota al frente + confeti de hito
 - Ola 6 del "feel Duolingo" (fuente: `equipo/fase4/direccion-feel-duolingo.md` P4 de §1, fila

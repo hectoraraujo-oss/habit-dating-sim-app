@@ -9,21 +9,23 @@
    ───────────────────────────────────────────────────────────────────────── */
 @theme {
   /* Roles de color */
-  --color-bg: #fdf2f8;          /* pink-50: fondo de toda la app */
+  --color-bg: #fff6ea;          /* pink-50: fondo de toda la app */
   --color-surface: #ffffff;      /* cards, headers, footers */
-  --color-surface-soft: #fff1f5; /* pink-50/70: cajas de diálogo, idle */
-  --color-border: #fbcfe2;       /* pink-200: bordes de card y divisores */
-  --color-primary: #ec4899;      /* pink-500: CTA principal */
-  --color-primary-press: #db2777;/* pink-600: hover/press del CTA */
-  --color-love: #e11d80;         /* acento de amor: corazones, +X 💕, conteo */
-  --color-love-soft: #fbcfe2;    /* relleno vacío de la hearts bar */
+  --color-surface-soft: #fdeaf3; /* pink-50/70: cajas de diálogo, idle */
+  --color-border: #d9c5d8;       /* pink-200: bordes de card y divisores */
+  --color-primary: #ff5fa2;      /* pink-500: CTA principal */
+  --color-primary-press: #2a1240;/* pink-600: hover/press del CTA */
+  --color-love: #c81565;         /* acento de amor: corazones, +X 💕, conteo */
+  --color-love-soft: #f3d3e4;    /* relleno vacío de la hearts bar */
   --color-risk: #fb923c;         /* orange-400: at-risk (tristeza, no alarma roja) */
-  --color-risk-strong: #f97316;  /* orange-500: at-risk en días 18-20 */
-  --color-danger: #ef4444;       /* red-500: solo pérdida real (penalización, eliminar) */
+  --color-risk-strong: #c2410c;  /* orange-500: at-risk en días 18-20 */
+  --color-danger: #c81e1e;       /* red-500: solo pérdida real (penalización, eliminar) */
   --color-milestone: #f59e0b;    /* amber-500: hitos y "consolidado" */
-  --color-ink: #44403c;          /* stone-700: texto principal */
-  --color-ink-soft: #78716c;     /* stone-500: texto secundario */
-  --color-ink-faint: #a8a29e;    /* stone-400: metadata, deshabilitado */
+  --color-ink: #2a1240;          /* stone-700: texto principal */
+  --color-ink-soft: #6a5478;     /* stone-500: texto secundario */
+  --color-ink-faint: #7d6a8a;    /* stone-400: metadata, deshabilitado */
+  --color-night: #2a1240;       /* cielo de la casa, barras y foro */
+  --color-spot: #ffd23f;        /* lo de hoy y Cupido */
   --color-scene-dark: #1c1917;   /* stone-900: fondo de LevelScene */
   --color-scene-abandon: #0c0a09;/* stone-950: fondo de AbandonmentScene */
 
@@ -31,12 +33,12 @@
      Ola 5 (feel Duolingo §4): --font-body pasa de system-ui a Baloo 2 para TODO el chrome
      (copy, botones, bocadillos, labels). --font-display (mono pixel) NO cambia: es la
      voz "juego/máquina" en "+X 💕", "Nivel N", nombres en títulos de escena. */
-  --font-display: ui-monospace, "DejaVu Sans Mono", monospace;          /* mono = voz "juego" */
+  --font-display: "Jersey 10", ui-monospace, monospace; /* pixel = voz "juego" */
   --font-body: "Baloo 2", ui-sans-serif, system-ui, sans-serif;          /* chrome redondo */
 
   /* Radios (cards = habitaciones; pill solo en CTA grande / badges) */
-  --radius-card: 1rem;      /* rounded-2xl: cards más amables (Ola 5 §4: sube de 0.75rem) */
-  --radius-cta: 1rem;       /* rounded-2xl: botón "LO HICE" */
+  --radius-card: 0.5rem;
+  --radius-cta: 0.4rem;
   --radius-pill: 9999px;    /* badges, hearts bar */
 
   /* Sombras: dos niveles, nada de blur difuso */
@@ -62,6 +64,7 @@
 body {
   font-family: var(--font-body);
   font-weight: 500;
+  font-synthesis-weight: none; /* Jersey 10 solo tiene un peso */
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -265,3 +268,33 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Telop: rótulo de tele japonesa, amarillo con contorno grueso. */
+.telop {
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  color: var(--color-spot);
+  -webkit-text-stroke: 10px var(--color-night);
+  paint-order: stroke fill;
+}
+@keyframes telop-in {
+  from { transform: scale(1.6) rotate(-4deg); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+.animate-telop { animation: telop-in 320ms var(--ease-spring) both; }
+
+/* Caja del juego: borde y sombra sólidos. */
+.box-pixel {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 3px solid var(--color-night);
+  border-radius: 0.4rem;
+  box-shadow: 0 4px 0 var(--color-night);
+}
+
+:focus-visible { outline: 3px solid var(--color-spot); outline-offset: 2px; box-shadow: 0 0 0 6px var(--color-night); }
+
+/* El personaje cede altura en pantallas chicas para que el botón quede siempre a la vista. */
+.fit-stage > * { width: clamp(120px, calc(100svh - 400px), 240px) !important; height: clamp(120px, calc(100svh - 400px), 240px) !important; }
+.fit-room > * { width: clamp(110px, calc(100svh - 490px), 260px) !important; height: clamp(110px, calc(100svh - 490px), 260px) !important; }

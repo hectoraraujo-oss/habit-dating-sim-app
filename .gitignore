@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Fuentes de arte pesadas y referencias: viven solo en la compu de Hector
+art/capas-prueba/
+art/maquetas-ux/
+art/capas/**/*.png

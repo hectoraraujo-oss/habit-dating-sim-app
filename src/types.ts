@@ -12,7 +12,22 @@ export type MissionStatus = 'pending' | 'completed' | 'failed' | 'cancelled';
 export type SlotNumber = 1 | 2 | 3;
 export type Level = 0 | 1 | 2 | 3;
 
+export type Hair = 'corto' | 'largo';
+export type Accessory = 'boina' | 'bigote';
+export type Outfit = 'pintor' | 'deporte';
+export type WeddingOutfit = 'traje' | 'vestido';
+
+// Cómo vistió el jugador a su personaje. El nombre del hábito va escrito en la cara.
+export interface CharacterLook {
+  hair: Hair;
+  accessories: Accessory[];
+  outfit: Outfit;
+  wedding: WeddingOutfit;
+}
+
 export interface Character {
+  // Ausente en partidas anteriores al vestidor: se deriva del id (ver ui/look.ts).
+  look?: CharacterLook;
   id: string;
   name: string;
   // null cuando el slot fue liberado (boda o abandono)
@@ -46,6 +61,8 @@ export interface Mission {
   completedDate: string | null;
   // Delta aplicado: +5/+10/+18 al completar, -3/-5/-8 al cancelar o vencer. null si pendiente.
   heartsAwarded: number | null;
+  // La fecha se puede mover una sola vez sin costo (decisión de Hector, 2026-12-22).
+  moved?: boolean;
 }
 
 export interface HappyEnding {
@@ -68,6 +85,9 @@ export interface GameState {
   // de localStorage). Migración suave en storage.ts: respaldos viejos sin el campo se
   // normalizan a null al cargar (igual que onboarded) — NO sube SCHEMA_VERSION.
   lastExportDate: string | null;
+  // Cierre de show semanal: último domingo ya visto y cuántos cierres van. Las partidas
+  // anteriores no lo traen; storage.ts lo inyecta al leer.
+  show: { lastAired: string | null; count: number };
   characters: Character[];
   missions: Mission[];
   happyEndings: HappyEnding[];

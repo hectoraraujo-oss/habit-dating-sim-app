@@ -6,13 +6,14 @@
 // nada que checar — Riesgo R1 de la spec).
 
 import { useState } from 'react';
-import type { Difficulty, GameState } from '../../types';
+import type { CharacterLook, Difficulty, GameState } from '../../types';
 import { createCharacter, createMission } from '../../game/engine';
 import { PresenterDialog } from '../components/PresenterDialog';
 import { PresenterIntro } from './PresenterIntro';
 import { TutorialCreateCharacter } from './TutorialCreateCharacter';
 import { TutorialCreateMission } from './TutorialCreateMission';
-import { HANDOFF_FRAME } from './script';
+import { HANDOFF_FRAME, TUTORIAL_BADGE } from './script';
+import { Sprite } from '../components/Sprite';
 
 interface OnboardingFlowProps {
   // Estado de arranque: una partida nueva con onboarded ya marcado en true (App lo marca
@@ -35,8 +36,8 @@ export function OnboardingFlow({ initialState, today, onFinish }: OnboardingFlow
   const [state, setState] = useState<GameState>(initialState);
   const [phase, setPhase] = useState<Phase>({ name: 'intro' });
 
-  function handleCharacterConfirmed(name: string) {
-    const result = createCharacter(state, name, today);
+  function handleCharacterConfirmed(name: string, look: CharacterLook) {
+    const result = createCharacter(state, name, today, look);
     // En el tutorial las 3 habitaciones siempre están libres (partida nueva), así que
     // createCharacter no puede fallar; el guard es defensivo.
     if (!result.ok) return;
@@ -69,9 +70,19 @@ export function OnboardingFlow({ initialState, today, onFinish }: OnboardingFlow
       return (
         <PresenterDialog
           pose="corazon"
+          telop="¡Se mudó!"
+          badge={TUTORIAL_BADGE}
+          stage={
+            character && (
+              <div className="fit-stage">
+                <Sprite character={character} size={240} idle />
+              </div>
+            )
+          }
+          cta="¡A la primera cita!"
           onAdvance={() => setPhase({ name: 'create-mission', characterId: phase.characterId })}
         >
-          {`${name} ya vive contigo. Pero ay… el amor no se sostiene con buenas intenciones. ¡Se sostiene con actos! Dale el primero.`}
+          {`¡${name} ya vive contigo! Qué pareja, qué química. ¡El público se desmaya! Pero el amor vive de ACTOS. ¡Dale su primera cita!`}
         </PresenterDialog>
       );
     }
@@ -93,7 +104,13 @@ export function OnboardingFlow({ initialState, today, onFinish }: OnboardingFlow
 
     case 'handoff':
       return (
-        <PresenterDialog pose={HANDOFF_FRAME.pose} onAdvance={() => onFinish(state)} cta="Empezar">
+        <PresenterDialog
+          pose={HANDOFF_FRAME.pose}
+          telop={HANDOFF_FRAME.telop}
+          badge={TUTORIAL_BADGE}
+          onAdvance={() => onFinish(state)}
+          cta="Entrar a la casa"
+        >
           {HANDOFF_FRAME.text}
         </PresenterDialog>
       );

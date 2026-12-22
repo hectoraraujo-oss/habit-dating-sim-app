@@ -23,7 +23,7 @@ interface ProfileScreenProps {
   today: string;
   onBack: () => void;
   onCreateMission: () => void;
-  onOpenMission: (missionId: string) => void;
+  onOpenMission: () => void;
   onDeleteCharacter: () => void;
 }
 
@@ -62,31 +62,31 @@ export function ProfileScreen({
   const daysLeft = daysUntilLeaving(inactiveDays);
 
   return (
-    <div className="flex min-h-svh flex-col bg-pink-50">
-      <header className="border-b-4 border-pink-200 bg-white px-4 py-3">
-        <button onClick={onBack} className="text-sm font-medium text-pink-600 hover:underline">
+    <div className="flex min-h-svh flex-col bg-bg">
+      <header className="bg-night text-bg px-4 py-3">
+        <button onClick={onBack} className="text-sm font-medium text-spot hover:underline">
           ← Volver
         </button>
       </header>
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-5">
-        <section className="flex flex-col items-center gap-2 rounded-xl border-2 border-pink-200 bg-white p-6">
+        <section className="flex flex-col items-center gap-2 rounded-xl border-2 border-border bg-white p-6">
           {/* Respiración idle en reposo normal; si está en riesgo, suspira en vez de respirar. */}
           <Sprite
             character={character}
-            size={128}
+            size={192}
             sad={reaction.sprite === 'sad'}
             sigh={atRisk}
             idle={!atRisk}
           />
-          <h1 className="text-xl font-bold text-stone-800">{character.name}</h1>
-          <p className="text-sm text-stone-500">
-            Nivel {character.level} — {LEVEL_STAGE[character.level]}
+          <h1 className="text-xl font-bold text-ink">{character.name}</h1>
+          <p className="text-sm text-ink-soft">
+            Nivel {character.level}: {LEVEL_STAGE[character.level]}
           </p>
           <div className="w-full max-w-xs">
             <HeartsBar character={character} />
           </div>
-          <p className="text-xs text-stone-400">
+          <p className="text-xs text-ink-soft">
             Juntos desde {formatShortDate(character.createdDate)} · {daysTogether(character, today)} días juntos
           </p>
 
@@ -125,14 +125,14 @@ export function ProfileScreen({
 
         <section className="mt-3 grid grid-cols-3 gap-2 text-center">
           <Stat value={`✓ ${completedMissionsCount(state, character.id)}`} label="completadas" />
-          <Stat value={`💕 ${character.heartsTotal}`} label="corazones" />
+          <Stat value={`${character.heartsTotal}`} label="corazones" />
           <Stat value={`✗ ${cancelledCount}`} label="canceladas" />
         </section>
 
         <section className="mt-5">
-          <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-stone-500">Historial</h2>
+          <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-ink-soft">Historial</h2>
           {noMissions ? (
-            <p className="rounded-lg bg-white p-5 text-center text-sm text-stone-500">
+            <p className="rounded-lg bg-white p-5 text-center text-sm text-ink-soft">
               Crea tu primera misión. Las relaciones se construyen con acciones, no con intenciones.
             </p>
           ) : (
@@ -140,11 +140,11 @@ export function ProfileScreen({
               {pending.map((mission) => (
                 <li key={mission.id}>
                   <button
-                    onClick={() => onOpenMission(mission.id)}
+                    onClick={() => onOpenMission()}
                     className="flex w-full items-center justify-between rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-left transition hover:border-amber-400"
                   >
-                    <span className="text-sm font-medium text-stone-700">⏳ {mission.name}</span>
-                    <span className="text-xs text-stone-500">
+                    <span className="text-sm font-medium text-ink">⏳ {mission.name}</span>
+                    <span className="text-xs text-ink-soft">
                       {DIFFICULTY_LABEL[mission.difficulty]} · vence {formatDeadline(mission.deadline, today)}
                     </span>
                   </button>
@@ -160,25 +160,25 @@ export function ProfileScreen({
         <div className="mt-8 text-center">
           <button
             onClick={() => setConfirmDelete(true)}
-            className="text-xs text-stone-400 underline transition hover:text-red-500"
+            className="text-xs text-ink-soft underline transition hover:text-red-500"
           >
             Eliminar personaje
           </button>
         </div>
       </main>
 
-      <footer className="sticky bottom-0 border-t-4 border-pink-200 bg-white px-4 py-3">
+      <footer className="sticky bottom-0 border-t-3 border-night bg-surface px-4 py-3">
         <div className="mx-auto max-w-2xl">
-          <Button onClick={onCreateMission}>+ Crear nueva misión</Button>
+          <Button onClick={onCreateMission}>Proponerle una cita</Button>
         </div>
       </footer>
 
       {confirmDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
           <div className="w-full max-w-sm rounded-xl bg-white p-5 text-center shadow-xl">
-            <p className="text-sm text-stone-700">
-              ¿Seguro que quieres eliminar a {character.name}? Esto borrará el personaje y todos sus
-              hábitos para siempre.
+            <p className="text-sm text-ink">
+              ¿Seguro que quieres eliminar a {character.name}? Esto borrará el personaje y todas sus
+              citas para siempre.
             </p>
             <div className="mt-4 flex gap-2">
               <Button onClick={() => setConfirmDelete(false)} variant="secondary" className="flex-1 py-3 text-base">
@@ -199,9 +199,9 @@ export function ProfileScreen({
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="rounded-lg border border-pink-200 bg-white px-2 py-3">
-      <p className="font-bold text-stone-700">{value}</p>
-      <p className="text-xs text-stone-400">{label}</p>
+    <div className="rounded-lg border border-border bg-white px-2 py-3">
+      <p className="font-bold text-ink">{value}</p>
+      <p className="text-xs text-ink-soft">{label}</p>
     </div>
   );
 }
@@ -209,23 +209,23 @@ function Stat({ value, label }: { value: string; label: string }) {
 function HistoryRow({ mission }: { mission: Mission }) {
   const styles: Record<string, { icon: string; text: string }> = {
     completed: { icon: '✓', text: 'text-green-600' },
-    cancelled: { icon: '✗', text: 'text-stone-400' },
-    failed: { icon: '✗', text: 'text-stone-400' },
+    cancelled: { icon: '✗', text: 'text-ink-soft' },
+    failed: { icon: '✗', text: 'text-ink-soft' },
   };
   const style = styles[mission.status] ?? styles.cancelled;
   const hearts =
     mission.heartsAwarded === null
       ? ''
       : mission.heartsAwarded >= 0
-        ? `+${mission.heartsAwarded}💕`
-        : `${mission.heartsAwarded}💕`;
+        ? `+${mission.heartsAwarded}`
+        : `${mission.heartsAwarded}`;
 
   return (
     <li className="flex items-center justify-between rounded-lg border border-stone-200 bg-white px-3 py-2">
       <span className={`text-sm ${style.text}`}>
         {style.icon} {mission.name}
       </span>
-      <span className="text-xs text-stone-400">
+      <span className="text-xs text-ink-soft">
         {DIFFICULTY_LABEL[mission.difficulty]} · {formatShortDate(mission.completedDate ?? mission.deadline)} {hearts}
       </span>
     </li>

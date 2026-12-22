@@ -1,4 +1,4 @@
-// Raíz de la app: estado del juego + navegación entre las 7 pantallas.
+// Raíz de la app: estado del juego + navegación entre las pantallas.
 // Al abrir corre el check de abandono (equivalente al "page load del Home" de
 // bubble-decisions) y encola las escenas pendientes — incluidas las que quedaron sin
 // reconocer de sesiones anteriores (buildStartup, QA M1). Las misiones vencidas ya no
@@ -6,29 +6,38 @@
 // Cada cambio de estado se persiste en localStorage.
 
 import { useEffect, useState } from 'react';
-import type { Difficulty, GameState, Level } from './types';
+import type { CharacterLook, Difficulty, GameState, Level } from './types';
 import { todayIso } from './game/dates';
 import {
   acceptMissionLoss,
   acknowledgeAbandonmentScene,
   acknowledgeCancellationScene,
   acknowledgeMilestone,
+  activeCharacters,
   cancelMission,
   completeMission,
   createCharacter,
   createMission,
   deleteCharacter,
+  postponeMission,
 } from './game/engine';
 import { reactionFor, type Celebration, type MilestoneReaction } from './game/reaction';
+import { acknowledgeShow, dueShow, latestShow, nextEpisode } from './game/show';
+import { daysBetween } from './game/dates';
 import { buildStartup, type StartupScene } from './game/startup';
 import { createEmptyState, loadState, saveState } from './storage';
 import { StartScreen } from './ui/screens/StartScreen';
 import { OnboardingFlow } from './ui/onboarding/OnboardingFlow';
-import { HomeScreen } from './ui/screens/HomeScreen';
+import { HouseScreen } from './ui/screens/HouseScreen';
+import { RoomScreen } from './ui/screens/RoomScreen';
+import { ChatListScreen, ChatScreen } from './ui/screens/ChatScreens';
+import { ShowScreen } from './ui/screens/ShowScreen';
+import { WeeklyShow } from './ui/screens/WeeklyShow';
+import { BottomNav, type Tab } from './ui/components/BottomNav';
+import { needsYou } from './ui/citas';
 import { ProfileScreen } from './ui/screens/ProfileScreen';
 import { CreateCharacterScreen } from './ui/screens/CreateCharacterScreen';
 import { CreateMissionScreen } from './ui/screens/CreateMissionScreen';
-import { CompleteMissionScreen } from './ui/screens/CompleteMissionScreen';
 import { LevelScene } from './ui/screens/LevelScene';
 import { AbandonmentScene } from './ui/screens/AbandonmentScene';
 import { CancellationScene } from './ui/screens/CancellationScene';
@@ -36,11 +45,13 @@ import { DataScreen } from './ui/screens/DataScreen';
 import { MissionResultScreen } from './ui/screens/MissionResultScreen';
 
 type Screen =
-  | { name: 'home' }
+  | { name: Tab; bornId?: string }
+  | { name: 'show-replay' }
+  | { name: 'room'; characterId: string }
+  | { name: 'chat'; characterId: string; from: Screen }
   | { name: 'profile'; characterId: string }
   | { name: 'create-character' }
   | { name: 'create-mission'; characterId: string; from: Screen }
-  | { name: 'complete-mission'; missionId: string; from: Screen }
   | { name: 'level-scene'; characterId: string; newLevel: Level; wedding: boolean }
   | {
       name: 'mission-result';
@@ -48,9 +59,8 @@ type Screen =
       heartsEarned: number;
       celebration: Celebration | null;
       milestone: MilestoneReaction | null;
-      // De dónde vino: 'complete' (completar misión, vuelve al Home) o 'profile' (hito
-      // grande cruzado al abrir el Perfil, vuelve al Perfil sin toast de +💕).
-      returnTo: 'home' | 'profile';
+      // 'room': hito grande cruzado al entrar al cuarto, sin cita de por medio.
+      returnTo: 'home' | 'room';
     }
   | { name: 'cancellation-scene'; characterId: string; missionId: string; auto: boolean }
   | { name: 'data' };
@@ -115,7 +125,7 @@ export default function App() {
   return <Game initialState={gate.initialState} today={today} onReset={handleResetGame} />;
 }
 
-// Partida onboardeada: corre buildStartup y la máquina de escenas + las 7 pantallas.
+// Partida onboardeada: corre buildStartup y la máquina de escenas + las pantallas.
 // Recibe initialState ya onboardeado, así que la máquina de escenas nunca evalúa un estado
 // nuevo (Riesgo R1). Es el flujo que existía antes del gate, intacto.
 function Game({
@@ -134,10 +144,7 @@ function Game({
   const [startupScenes, setStartupScenes] = useState<StartupScene[]>(init.startupScenes);
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [toast, setToast] = useState<string | null>(null);
-  // Personaje recién creado: su card aterriza con animación de "nacimiento" al volver al
-  // Home (dirección-visual.md §3 "Crear personaje"). Se limpia tras consumirse (un solo
-  // aterrizaje, no en cada render del Home).
-  const [justBornId, setJustBornId] = useState<string | null>(null);
+  const [noticeOpen, setNoticeOpen] = useState(true);
 
   useEffect(() => {
     saveState(state);
@@ -157,27 +164,32 @@ function Game({
     return state.missions.find((m) => m.id === id);
   }
 
-  function handleConfirmCharacter(name: string) {
-    const result = createCharacter(state, name, today);
+  function handleConfirmCharacter(name: string, look: CharacterLook) {
+    const result = createCharacter(state, name, today, look);
     if (!result.ok) {
       setToast('Las 3 habitaciones están ocupadas.');
       return;
     }
     setState(result.state);
-    setJustBornId(result.character.id);
-    setScreen({ name: 'home' });
-    setToast(`${name} se mudó a la habitación ${result.character.slotNumber} 💌`);
+    setScreen({ name: 'home', bornId: result.character.id });
+    setToast(`${name} ya vive contigo`);
   }
 
-  function handleConfirmMission(characterId: string, name: string, difficulty: Difficulty, deadline: string) {
+  function handleConfirmMission(
+    characterId: string,
+    name: string,
+    difficulty: Difficulty,
+    deadline: string,
+    from: Screen,
+  ) {
     const result = createMission(state, characterId, name, difficulty, deadline, today);
     if (!result.ok) {
-      setToast('No se pudo crear la misión.');
+      setToast('No se pudo crear la cita.');
       return;
     }
     setState(result.state);
-    setScreen({ name: 'home' });
-    setToast('Misión creada 💌');
+    setScreen(from);
+    setToast('Es una cita');
   }
 
   // P4 (2026-06-12): completar también aplica a misiones vencidas ("Sí lo hice (tarde)",
@@ -186,7 +198,7 @@ function Game({
   function handleCompleteMission(missionId: string) {
     const result = completeMission(state, missionId, today);
     if (result.kind === 'invalid') {
-      setToast('Esta misión ya no está pendiente.');
+      setToast('Esta cita ya no está pendiente.');
       setScreen({ name: 'home' });
       return;
     }
@@ -205,11 +217,7 @@ function Game({
       return;
     }
 
-    // Motor de reactividad (P8-a): sobre el estado YA actualizado, evalúa R3 (celebración
-    // de frecuencia) y A1 (hito pendiente). Fase 4 Ola 1.5: TODO complete que no sea subida
-    // de nivel pasa por la pantalla de resultado (juice en CADA complete). La pantalla decide
-    // sola si pide "Continuar" (hay celebración o hito grande que leer) o si auto-avanza
-    // (complete normal / hito menor) — ver resultNeedsContinue.
+    // Motor de reactividad: evalúa R3 (celebración) y A1 (hito) sobre el estado ya actualizado.
     const character = mission ? result.state.characters.find((c) => c.id === mission.characterId) : undefined;
     if (mission && character) {
       const reaction = reactionFor(character, result.state.missions, today, {
@@ -228,7 +236,7 @@ function Game({
     }
 
     setScreen({ name: 'home' });
-    setToast(`¡Misión completada! +${result.heartsEarned} 💕`);
+    setToast(`¡Cumpliste! +${result.heartsEarned} corazones`);
   }
 
   // A1: persistir un hito como mostrado (idempotente) para que no se repita.
@@ -236,20 +244,17 @@ function Game({
     setState((prev) => acknowledgeMilestone(prev, characterId, milestoneId));
   }
 
-  // Abrir el Perfil (spec §5: el hito también se evalúa al abrir el Perfil, por si se cruzó
-  // por el paso del tiempo, ej. día 30 sin haber cumplido ese día). Si hay un hito pendiente,
-  // se muestra primero como resultado (sin +💕 ni celebración: no hubo misión); luego el Perfil.
-  function handleOpenProfile(characterId: string) {
+  // Entrar al cuarto: también evalúa hitos, por si se cruzó uno con el paso de los días.
+  // El grande va al foro de Cupido; el menor, como aviso ligero.
+  function handleOpenRoom(characterId: string) {
     const character = findCharacter(characterId);
     if (character) {
       const reaction = reactionFor(character, state.missions, today);
       if (reaction.milestone) {
-        // Hito menor: NO abre la pantalla de resultado. Se reconoce y se muestra como toast
-        // ligero sobre el Perfil (spec §5). El grande mantiene su cuadro de Cupido.
         if (!reaction.milestone.big) {
           handleAcknowledgeMilestone(characterId, reaction.milestone.id);
-          setScreen({ name: 'profile', characterId });
-          setToast(`✦ ${reaction.milestone.line}`);
+          setScreen({ name: 'room', characterId });
+          setToast(reaction.milestone.line);
           return;
         }
         setScreen({
@@ -258,12 +263,12 @@ function Game({
           heartsEarned: 0,
           celebration: null,
           milestone: reaction.milestone,
-          returnTo: 'profile',
+          returnTo: 'room',
         });
         return;
       }
     }
-    setScreen({ name: 'profile', characterId });
+    setScreen({ name: 'room', characterId });
   }
 
   function handleDeleteCharacter(characterId: string) {
@@ -284,7 +289,7 @@ function Game({
     const mission = findMission(missionId);
     const result = acceptMissionLoss(state, missionId);
     if (!result.ok || !mission) {
-      setToast('Esta misión ya no está pendiente.');
+      setToast('Esta cita ya no está pendiente.');
       setScreen({ name: 'home' });
       return;
     }
@@ -296,7 +301,7 @@ function Game({
     const mission = findMission(missionId);
     const result = cancelMission(state, missionId);
     if (!result.ok || !mission) {
-      setToast('Esta misión ya no está pendiente.');
+      setToast('Esta cita ya no está pendiente.');
       setScreen({ name: 'home' });
       return;
     }
@@ -304,10 +309,26 @@ function Game({
     setScreen({ name: 'cancellation-scene', characterId: mission.characterId, missionId, auto: false });
   }
 
+  function handleDropMission(missionId: string) {
+    const mission = findMission(missionId);
+    if (mission && daysBetween(mission.deadline, today) > 0) handleAcceptLoss(missionId);
+    else handleCancelMission(missionId);
+  }
+
+  function handleMoveMission(missionId: string, deadline: string) {
+    const result = postponeMission(state, missionId, deadline, today);
+    if (!result.ok) {
+      setToast('Esta cita ya no se puede mover.');
+      return;
+    }
+    setState(result.state);
+    setToast('Cita movida. Te espero.');
+  }
+
   function handleImportState(imported: GameState) {
     setState(imported);
     setScreen({ name: 'home' });
-    setToast('Respaldo importado 💾');
+    setToast('Respaldo cargado');
   }
 
   // El usuario descargó un respaldo: registra la fecha para apagar el nudge del Home.
@@ -358,28 +379,130 @@ function Game({
     ) : null;
   }
 
+  // Cierre de show semanal: se emite antes de entrar a la casa.
+  const due = screen.name === 'home' ? dueShow(state, today) : null;
+  if (due) {
+    return (
+      <WeeklyShow
+        report={due}
+        episode={nextEpisode(state)}
+        onFinish={() => setState(acknowledgeShow(state, today))}
+        onInvite={(characterId) => {
+          setState(acknowledgeShow(state, today));
+          setScreen({ name: 'create-mission', characterId, from: { name: 'home' } });
+        }}
+      />
+    );
+  }
+
+  const citaActions = {
+    onComplete: handleCompleteMission,
+    onDrop: handleDropMission,
+    onMove: handleMoveMission,
+  };
+
   switch (screen.name) {
     case 'home':
+    case 'chats':
+    case 'show':
+      return (
+        <div className={`flex flex-col ${screen.name === 'home' ? 'h-svh' : 'min-h-svh'}`}>
+          {screen.name === 'home' && (
+            <HouseScreen
+              state={state}
+              today={today}
+              bornId={screen.bornId}
+              showNotice={noticeOpen}
+              onDismissNotice={() => setNoticeOpen(false)}
+              onOpenRoom={handleOpenRoom}
+              onOpenChat={(characterId) => {
+                setNoticeOpen(false);
+                setScreen({ name: 'chat', characterId, from: { name: 'home' } });
+              }}
+              onCreateCharacter={() => setScreen({ name: 'create-character' })}
+              onOpenData={() => setScreen({ name: 'data' })}
+            />
+          )}
+          {screen.name === 'chats' && (
+            <ChatListScreen
+              state={state}
+              today={today}
+              onOpenChat={(characterId) => setScreen({ name: 'chat', characterId, from: screen })}
+              onOpenData={() => setScreen({ name: 'data' })}
+              onOpenShow={() => setScreen({ name: 'show' })}
+            />
+          )}
+          {screen.name === 'show' && (
+            <ShowScreen
+              state={state}
+              today={today}
+              onReplay={
+                state.show.count > 0 && latestShow(state, today)
+                  ? () => setScreen({ name: 'show-replay' })
+                  : undefined
+              }
+            />
+          )}
+          <BottomNav
+            active={screen.name}
+            unread={activeCharacters(state).filter((c) => needsYou(state, c, today)).length}
+            onGo={(tab: Tab) => setScreen({ name: tab })}
+          />
+          {toast && <Toast message={toast} />}
+        </div>
+      );
+
+    case 'show-replay': {
+      const report = latestShow(state, today);
+      if (!report) return null;
+      return (
+        <WeeklyShow
+          report={report}
+          episode={nextEpisode(state) - 1}
+          onFinish={() => setScreen({ name: 'show' })}
+          onInvite={(characterId) => setScreen({ name: 'create-mission', characterId, from: { name: 'show' } })}
+        />
+      );
+    }
+
+    case 'room': {
+      const character = findCharacter(screen.characterId);
+      if (!character) return null;
       return (
         <>
-          <HomeScreen
+          <RoomScreen
             state={state}
+            character={character}
             today={today}
-            justBornId={justBornId}
-            onBirthSeen={() => setJustBornId(null)}
-            onOpenProfile={handleOpenProfile}
-            onCreateCharacter={() => setScreen({ name: 'create-character' })}
-            onCreateMission={(characterId) =>
-              setScreen({ name: 'create-mission', characterId, from: { name: 'home' } })
-            }
-            onOpenMission={(missionId) =>
-              setScreen({ name: 'complete-mission', missionId, from: { name: 'home' } })
-            }
-            onOpenData={() => setScreen({ name: 'data' })}
+            onBack={() => setScreen({ name: 'home' })}
+            onOpenChat={() => setScreen({ name: 'chat', characterId: character.id, from: screen })}
+            onOpenProfile={() => setScreen({ name: 'profile', characterId: character.id })}
+            onCreateMission={() => setScreen({ name: 'create-mission', characterId: character.id, from: screen })}
+            {...citaActions}
           />
           {toast && <Toast message={toast} />}
         </>
       );
+    }
+
+    case 'chat': {
+      const character = findCharacter(screen.characterId);
+      if (!character) return null;
+      return (
+        <>
+          <ChatScreen
+            state={state}
+            character={character}
+            today={today}
+            onBack={() => setScreen(screen.from)}
+            onOpenRoom={() => handleOpenRoom(character.id)}
+            onCreateMission={() => setScreen({ name: 'create-mission', characterId: character.id, from: screen })}
+            {...citaActions}
+          />
+          {toast && <Toast message={toast} />}
+        </>
+      );
+    }
 
     case 'profile': {
       const character = findCharacter(screen.characterId);
@@ -392,11 +515,11 @@ function Game({
             state={state}
             character={character}
             today={today}
-            onBack={() => setScreen({ name: 'home' })}
+            onBack={() => setScreen({ name: 'room', characterId: character.id })}
             onCreateMission={() =>
               setScreen({ name: 'create-mission', characterId: character.id, from: screen })
             }
-            onOpenMission={(missionId) => setScreen({ name: 'complete-mission', missionId, from: screen })}
+            onOpenMission={() => setScreen({ name: 'chat', characterId: character.id, from: screen })}
             onDeleteCharacter={() => handleDeleteCharacter(character.id)}
           />
           {toast && <Toast message={toast} />}
@@ -423,28 +546,9 @@ function Game({
           character={character}
           today={today}
           onConfirm={(name, difficulty, deadline) =>
-            handleConfirmMission(character.id, name, difficulty, deadline)
+            handleConfirmMission(character.id, name, difficulty, deadline, screen.from)
           }
           onCancel={() => setScreen(screen.from)}
-        />
-      );
-    }
-
-    case 'complete-mission': {
-      const mission = findMission(screen.missionId);
-      const character = mission ? findCharacter(mission.characterId) : undefined;
-      if (!mission || !character || mission.status !== 'pending') {
-        return null;
-      }
-      return (
-        <CompleteMissionScreen
-          mission={mission}
-          character={character}
-          today={today}
-          onComplete={() => handleCompleteMission(mission.id)}
-          onAcceptLoss={() => handleAcceptLoss(mission.id)}
-          onCancelMission={() => handleCancelMission(mission.id)}
-          onBack={() => setScreen(screen.from)}
         />
       );
     }
@@ -484,24 +588,8 @@ function Game({
         return null;
       }
       const { celebration, milestone, returnTo } = screen;
-      // El destino y el toast los decide App al cerrar la pantalla:
-      //  - returnTo 'profile' (hito grande cruzado al abrir el Perfil): vuelve al Perfil, sin
-      //    toast (no hubo misión que sumara corazones).
-      //  - returnTo 'home', hito menor (big === false): Home con el toast "✦ <línea>" (spec §5).
-      //  - returnTo 'home', resto (complete normal / celebración / hito grande): Home con el
-      //    +💕 de siempre. (El hito menor ya se reconoce dentro de la pantalla vía onAcknowledge.)
-      const finish = () => {
-        if (returnTo === 'profile') {
-          setScreen({ name: 'profile', characterId: character.id });
-          return;
-        }
-        setScreen({ name: 'home' });
-        if (milestone && !milestone.big) {
-          setToast(`✦ ${milestone.line}`);
-        } else {
-          setToast(`¡Misión completada! +${screen.heartsEarned} 💕`);
-        }
-      };
+      const finish = () =>
+        setScreen(returnTo === 'room' ? { name: 'room', characterId: character.id } : { name: 'home' });
       return (
         <MissionResultScreen
           character={character}
@@ -536,7 +624,7 @@ function Game({
 
 function Toast({ message }: { message: string }) {
   return (
-    <div className="fixed bottom-16 left-1/2 -translate-x-1/2 rounded-full bg-stone-800 px-4 py-2 text-sm font-medium text-white shadow-lg">
+    <div className="box-pixel fixed bottom-24 left-1/2 z-30 w-max max-w-[90vw] -translate-x-1/2 px-4 py-2 font-bold" role="status">
       {message}
     </div>
   );
