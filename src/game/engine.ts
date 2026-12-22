@@ -1,6 +1,6 @@
 // Motor del juego: funciones puras sobre GameState. Ninguna toca localStorage ni el reloj;
 // la fecha "hoy" siempre llega como parámetro (ISO YYYY-MM-DD) para poder testear.
-// Reglas: docs/design/mecanicas-detalle.md, docs/build/bubble-decisions.md, docs/testing/qa-report.md.
+// Reglas vigentes: docs/REGLAS.md. Los TC-XXX vienen de docs/testing/qa-report.md.
 //
 // Decisiones de Hector (2026-06-11):
 // - heartsTotal es el único contador y BAJA con penalizaciones (mínimo 0). El nivel no baja

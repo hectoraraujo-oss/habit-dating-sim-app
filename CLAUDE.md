@@ -1,86 +1,62 @@
-# CLAUDE.md — Habit Dating Sim
+# CLAUDE.md: Habit Dating Sim
 
-App personal de hábitos con mecánicas de dating sim (personajes, corazones, niveles, escenas de
-abandono/boda/cancelación). Proyecto personal de Hector, no comercial.
+App personal de Hector. Cada hobby es un personaje que vive en tu casa: le cumples citas o se va.
+Cupido conduce todo como si fuera un reality japonés.
 
-## Stack
+**En línea:** https://hectoraraujo-oss.github.io/habit-dating-sim-app/
+**Este repo es la única fuente de verdad** del código y de la documentación.
 
-- Vite + React + TypeScript
-- Tailwind CSS (v4, vía `@tailwindcss/vite`)
-- Vitest para tests
-- Persistencia: un solo objeto JSON en `localStorage`, con versión de schema y export/import JSON
+## Arranca así, en este orden
 
-## Reglas de trabajo
+1. `git pull`.
+2. Lee `PROGRESO.md`: qué está vivo, qué sigue y qué espera respuesta de Hector.
+3. Lee `docs/PRUEBA-HECTOR.md`: lo que reporta al usarla en su celular. Manda sobre el backlog.
+4. Según la tarea, lee el documento que toca:
 
-1. **Leer `PROGRESO.md` al inicio de cada sesión** y actualizarlo al final (qué se hizo, qué falta,
-   próximo paso concreto).
-2. **Tests primero en la mecánica.** Ninguna regla del juego (corazones, niveles, abandono,
-   cancelación, boda) se da por terminada sin test en Vitest.
-3. **Commit por milestone** con mensaje descriptivo. Nunca dejar trabajo sin commitear al cerrar
-   sesión.
-4. **Los docs en `docs/` mandan.** Si el código contradice `docs/design/mecanicas-detalle.md` o
-   `docs/build/bubble-schema.md`, el doc gana — o se actualiza el doc dejando explícito que fue
-   decisión de Hector.
-5. **Español en la UI y en los docs, inglés en el código** (nombres de variables, funciones, tipos).
-6. **No agregar dependencias** sin justificarlo en `PROGRESO.md`.
-7. **Hector no programa.** Explica en términos de "qué se ve/qué hace en la app", no de
-   implementación, cuando le pidas que pruebe algo.
+| Vas a tocar | Lee antes |
+|---|---|
+| Qué es el juego, tono de Cupido, look, pantallas | `docs/PRODUCTO.md` |
+| Corazones, niveles, fechas, abandono, show semanal | `docs/REGLAS.md` |
+| Código, guardado, publicación, PWA | `docs/ARQUITECTURA.md` |
+| Personajes, escenas, Cupido, casa, ícono | `docs/ARTE.md` |
+| Algo que parece raro o quieres cambiar | `docs/DECISIONES.md` |
 
-## Documentos de referencia (fuente de verdad del diseño)
+`docs/README.md` es el índice completo y dice qué documentos son solo historia.
 
-- `docs/build/PLAN-VSCODE.md` — plan maestro de fases (0-5)
-- `docs/design/flujo-pantallas.md` — wireframes y navegación de las 7 pantallas
-- `docs/design/mecanicas-detalle.md` — sistema de corazones, umbrales de nivel, penalizaciones, abandono
-- `docs/build/bubble-schema.md` — modelo de datos (Character, Mission, HappyEnding)
-- `docs/build/bubble-decisions.md` — lógica exacta de cada workflow
-- `docs/testing/qa-report.md` — 42 casos de prueba a portar como tests
-- `docs/research/parametros-cientificos.md` — fundamentos de los parámetros de juego
-- `docs/assets/placeholders/` — specs y placeholders de sprites/escenas
+## Cómo trabajar con Hector
 
-## Modelo de datos (referencia rápida)
+- **No programa.** Explícale qué se ve y qué hace la app, no cómo está escrita.
+- **Español directo, frases cortas, sin em dashes.** En la UI, en los docs y en el chat.
+- **Enséñale, no le pidas que revise.** Prueba en el navegador a 390x844 y a 360x620 antes de decir que quedó.
+- **Las reglas del juego y el guion de Cupido son decisiones suyas.** Propón, espera su sí y anótalo en `docs/DECISIONES.md`.
+- **Publicar requiere su sí.** Un push a `master` publica solo.
 
-```typescript
-type Difficulty = 'easy' | 'medium' | 'hard';
-type CharacterStatus = 'active' | 'happy_ending' | 'abandoned';
-type MissionStatus = 'pending' | 'completed' | 'failed' | 'cancelled';
+## Reglas que no se rompen
 
-interface Character {
-  id: string;
-  name: string;
-  slotNumber: 1 | 2 | 3 | null; // null = slot liberado (boda o abandono)
-  status: CharacterStatus;
-  level: 0 | 1 | 2 | 3;
-  // Único contador: baja con penalizaciones (mínimo 0). El nivel solo baja por abandono.
-  // Decisión de Hector, 2026-06-11 — ver nota en docs/testing/qa-report.md.
-  heartsTotal: number;
-  createdDate: string;
-  lastMissionCompletedDate: string | null;
-  inactivitySince: string; // ancla del reloj de abandono (nunca para; avanza 21 días por bajada)
-  pendingAbandonmentScene: boolean;
-  pendingCancellationScene: boolean;
-}
-
-interface Mission {
-  id: string;
-  characterId: string;
-  name: string;
-  difficulty: Difficulty;
-  deadline: string;
-  status: MissionStatus;
-  completedDate: string | null;
-  heartsAwarded: number | null;
-}
-
-interface HappyEnding {
-  id: string;
-  characterName: string;
-  originalCharacterId: string;
-  weddingDate: string;
-}
-```
+1. **Personajes blancos y siempre sin rostro.** En la cara va el nombre del hobby. Nunca ojos ni boca.
+2. **Toda regla del juego lleva prueba** en Vitest, en `src/game/`.
+3. **El motor es puro.** `src/game/` no toca `localStorage`, ni el reloj, ni React. La fecha entra como parámetro.
+4. **No rompas partidas guardadas.** Un campo nuevo es opcional y se rellena en `src/storage.ts`. Ver `docs/ARQUITECTURA.md`.
+5. **La pérdida es sobria.** Sin confeti ni rebotes en abandono o cancelación.
+6. **El show semanal solo lee.** No da ni quita corazones.
+7. **El repo es público.** Nada de datos personales, moodboards ni imágenes fuente. `.gitignore` ya las excluye.
+8. **Código en inglés, textos en español.** Dependencias nuevas, solo con justificación en `docs/DECISIONES.md`.
 
 ## Comandos
 
-- `npm run dev` — levanta la app en http://localhost:5173
-- `npm run build` — build de producción
-- `npm run test` — corre los tests de Vitest
+```bash
+npm ci            # primera vez
+npm run dev       # http://localhost:5173/habit-dating-sim-app/
+npm test          # Vitest
+npm run lint
+npm run build     # tsc + vite + PWA
+```
+
+Los tres últimos tienen que pasar antes de publicar.
+
+## Al cerrar la sesión
+
+1. Actualiza `PROGRESO.md`: reemplaza el estado, no apiles. Lo viejo va a `docs/historial/`.
+2. Si cambió una regla, el look o la estructura, actualiza su documento en el mismo commit.
+3. Si Hector decidió algo, agrégalo a `docs/DECISIONES.md`.
+4. Commit y push cuando Hector lo apruebe. Dile claro qué quedó sin subir.

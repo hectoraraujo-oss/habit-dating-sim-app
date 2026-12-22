@@ -3,8 +3,10 @@ tipo: propuesta
 creado: 2026-05-31
 actualizado: 2026-05-31
 tags: [habit-dating-sim, ux, diseño, bubble, mvp]
-estado: activo
+estado: superseded
 ---
+
+> **Documento histórico (marcado el 2026-12-22).** Describe un Home que ya no existe. Pantallas actuales en `docs/PRODUCTO.md`.
 
 # Flujo de Pantallas — Habit Dating Sim MVP
 

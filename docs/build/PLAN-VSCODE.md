@@ -1,3 +1,5 @@
+> **Documento histórico (marcado el 2026-12-22).** Plan de junio de 2026, ya ejecutado. Estado actual en `PROGRESO.md`.
+
 # Habit Dating Sim — Plan de proyecto en código (VS Code + Claude Code)
 
 **Creado:** 2026-06-10

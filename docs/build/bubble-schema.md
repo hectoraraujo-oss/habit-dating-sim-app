@@ -1,3 +1,5 @@
+> **Documento histórico (marcado el 2026-12-22).** La app no se hizo en Bubble. Modelo actual en `src/types.ts`.
+
 # Bubble.io — Database Schema
 # Habit Dating Sim · MVP
 

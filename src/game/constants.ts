@@ -1,4 +1,4 @@
-// Constantes del sistema — ver docs/design/mecanicas-detalle.md §8.
+// Constantes del sistema — ver docs/REGLAS.md (origen de los números: docs/design/mecanicas-detalle.md §8).
 
 import type { Difficulty, SlotNumber } from '../types';
 

@@ -3,8 +3,10 @@ tipo: propuesta
 creado: 2026-05-31
 actualizado: 2026-05-31
 tags: [habit-dating-sim, mecanicas, sistema-puntos, bubble, mvp]
-estado: activo
+estado: superseded
 ---
+
+> **Documento histórico (marcado el 2026-12-22).** Los números siguen vigentes, pero varias reglas cambiaron. Para saber cómo funciona hoy, lee `docs/REGLAS.md`.
 
 # Mecánicas de Sistema — Habit Dating Sim MVP
 

@@ -1,4 +1,4 @@
-// Modelo de datos del juego — ver docs/build/bubble-schema.md y docs/testing/qa-report.md.
+// Modelo de datos del juego — ver docs/REGLAS.md y docs/ARQUITECTURA.md.
 //
 // Convención de corazones (decisión de Hector, 2026-06-11 — alineada con bubble-schema.md):
 // - heartsTotal es el ÚNICO contador. Sube al completar misiones y BAJA con penalizaciones

@@ -1,3 +1,5 @@
+> **Documento histórico (marcado el 2026-12-22).** La app no se hizo en Bubble. Reglas actuales en `docs/REGLAS.md`.
+
 # Bubble.io — Decisiones Técnicas de Implementación
 # Habit Dating Sim · MVP
 

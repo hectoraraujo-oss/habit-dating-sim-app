@@ -1,3 +1,5 @@
+> **Documento histórico (marcado el 2026-12-22).** Los casos viven como pruebas en `src/game/qa-report.test.ts`. Reglas actuales en `docs/REGLAS.md`.
+
 # QA Report — Habit Dating Sim
 **Fecha:** 2026-05-31
 **Versión del sistema:** v1 (pre-build verification)
