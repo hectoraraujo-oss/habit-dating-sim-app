@@ -5,6 +5,8 @@ import type { Character, CharacterLook, Level } from '../types';
 import layout from '../assets/look/layout.json';
 
 export type Scene = 'reposo' | 'nivel-1' | 'nivel-2' | 'nivel-3' | 'abandono' | 'cancelacion';
+// Cuánto lleva puesto: sirve para vestirlo por partes en el casting.
+export type Parts = 'cuerpo' | 'ropa' | 'pelo' | 'todo';
 type Pose = keyof typeof layout.poses;
 
 const POSE: Record<Scene, Pose> = {
@@ -51,17 +53,20 @@ export function sceneForLevel(level: Level): Scene {
 }
 
 // Capas de abajo hacia arriba: fondo, cuerpo vestido, pelo, accesorios y manos.
-export function layersFor(look: CharacterLook, scene: Scene): string[] {
+export function layersFor(look: CharacterLook, scene: Scene, parts: Parts = 'todo'): string[] {
+  if (parts === 'cuerpo') return [url('reposo-cuerpo')].filter((u): u is string => Boolean(u));
   const pose = POSE[scene];
   const clothes =
     pose === 'reposo' ? look.outfit : pose === 'boda' ? `boda-${look.wedding}` : pose;
   // Orden fijo: la boina va encima del bigote sin importar en qué orden se eligieron.
   const accessories = (['bigote', 'boina'] as const).filter((a) => look.accessories.includes(a));
+  // Con boina, el pelo va recortado para que no se asome por encima.
+  const hair = `${look.hair}${parts === 'todo' && look.accessories.includes('boina') ? '-gorra' : ''}`;
   return [
     scene === 'reposo' ? undefined : url(`fondo-${scene}`),
     url(`${pose}-ropa-${clothes}`),
-    url(`${pose}-${look.hair === 'corto' ? 'corto' : 'largo'}`),
-    ...accessories.map((a) => url(`${pose}-${a}`)),
+    parts === 'ropa' ? undefined : url(`${pose}-${hair}`),
+    ...(parts === 'todo' ? accessories.map((a) => url(`${pose}-${a}`)) : []),
     url(`${pose}-manos`),
   ].filter((u): u is string => Boolean(u));
 }

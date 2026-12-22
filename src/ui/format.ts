@@ -46,6 +46,14 @@ export function formatDeadline(deadline: string, today: string): string {
   );
 }
 
+// Para proponer en voz alta: "mañana", "el jueves" o "en una semana".
+export function formatWeekday(date: string, today: string): string {
+  const days = daysBetween(today, date);
+  if (days <= 1) return days === 1 ? 'mañana' : 'hoy';
+  if (days >= 7) return 'en una semana';
+  return `el ${new Intl.DateTimeFormat('es', { weekday: 'long' }).format(parseLocal(date))}`;
+}
+
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   easy: 'Fácil',
   medium: 'Media',

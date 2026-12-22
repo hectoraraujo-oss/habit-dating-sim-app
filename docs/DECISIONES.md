@@ -4,6 +4,10 @@ Lo más reciente va arriba. Nada se borra: si algo cambia, se marca qué lo reem
 
 ## 2026-12-22
 
+- **Tutorial con cámara.** Hector aprobó el animatic y pidió explicar el porqué: apego a tus hobbies, claro y sin tecnicismos. Reemplaza a la intro de 7 pantallas de texto.
+- **Temperamento, memoria y "¿Repetimos?".** Se construyeron junto con el tutorial porque el animatic ya los usa. Las frases de `voices.ts` son propuesta de Claude.
+- **Quedan fuera:** monedas, tienda, rachas, minijuegos, más niveles y chat con IA. Ver `PROPUESTA-CARINO.md`.
+
 - **La casa con el celular adentro** es la estructura de la app. Reemplaza al Home de tarjetas. Se descartaron el celular solo (los personajes se vuelven un círculo chiquito) y el programa diario (cansa).
 - **El tutorial es tipo reality.**
 - **Cierre de show cada semana:** cómo vas, a quién olvidaste, a quién le diste más atención y ranking.

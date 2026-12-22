@@ -80,6 +80,14 @@ const DIFFICULTIES: readonly string[] = ['easy', 'medium', 'hard'];
 const LEVELS: readonly number[] = [0, 1, 2, 3];
 const SLOT_NUMBERS: readonly number[] = [1, 2, 3];
 
+const TEMPERAMENTS: readonly unknown[] = ['timido', 'intenso', 'bromista'];
+const FEELINGS: readonly unknown[] = ['encanto', 'bien', 'costo'];
+
+// Ausente (partida anterior) = válido.
+function isOneOf(value: unknown, options: readonly unknown[]): boolean {
+  return value === undefined || options.includes(value);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -105,7 +113,9 @@ function isValidCharacter(value: unknown): value is Character {
     // onboarded: la migración suave lo inyecta al leer). PERO si está presente debe ser un
     // array de strings; un tipo inválido SÍ rechaza el respaldo (coherente con C1).
     isMilestonesShown(value.milestonesShown) &&
-    isLook(value.look)
+    isLook(value.look) &&
+    isOneOf(value.temperament, TEMPERAMENTS) &&
+    (value.reason === undefined || typeof value.reason === 'string')
   );
 }
 
@@ -140,7 +150,8 @@ function isValidMission(value: unknown): value is Mission {
     MISSION_STATUSES.includes(value.status) &&
     (value.completedDate === null || isIsoDate(value.completedDate)) &&
     (value.heartsAwarded === null || isFiniteNumber(value.heartsAwarded)) &&
-    (value.moved === undefined || typeof value.moved === 'boolean')
+    (value.moved === undefined || typeof value.moved === 'boolean') &&
+    isOneOf(value.feeling, FEELINGS)
   );
 }
 

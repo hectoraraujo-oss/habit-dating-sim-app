@@ -2,12 +2,16 @@
 
 import type { CSSProperties } from 'react';
 import type { CharacterLook } from '../../types';
-import { frameFor, layersFor, nameLines, type Scene } from '../look';
+import { frameFor, layersFor, nameLines, type Parts, type Scene } from '../look';
+
+export type { Parts };
 
 interface CharacterArtProps {
   name: string;
   look: CharacterLook;
   scene?: Scene;
+  // Hasta dónde va vestido. Solo cambia algo en reposo, durante el casting.
+  parts?: Parts;
   alt?: string;
   className?: string;
   preserveAspectRatio?: string;
@@ -18,6 +22,7 @@ export function CharacterArt({
   name,
   look,
   scene = 'reposo',
+  parts = 'todo',
   alt = name,
   className,
   preserveAspectRatio,
@@ -32,7 +37,7 @@ export function CharacterArt({
 
   return (
     <svg viewBox={viewBox} preserveAspectRatio={preserveAspectRatio} role="img" aria-label={alt} className={className} style={style}>
-      {layersFor(look, scene).map((href) => (
+      {layersFor(look, scene, parts).map((href) => (
         <image
           key={href}
           href={href}

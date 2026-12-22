@@ -88,7 +88,7 @@ export function MissionResultScreen({
         </div>
         <div className="mt-auto">
           <Button onClick={() => (milestone?.big ? setMilestoneOpen(true) : finish())}>
-            {milestone?.big ? 'Seguir' : 'Volver a casa'}
+            Seguir
           </Button>
         </div>
       </div>

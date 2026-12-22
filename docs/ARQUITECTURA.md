@@ -16,13 +16,16 @@ src/
     hearts.ts          Corazones, retraso y barra
     show.ts            Cierre semanal y ranking
     startup.ts         Escenas al abrir
-    reaction.ts        Qué texto toca; reactionCopy.ts son las frases
+    reaction.ts        Qué texto toca; reactionCopy.ts son las frases neutras
+    voices.ts          Frases de cada temperamento
+    memory.ts          Recuerdos y ritmo para repetir una cita
     dates.ts           Fechas AAAA-MM-DD, por día
   ui/
     look.ts            Qué capas arman cada dibujo
     citas.ts           Letreros y mensajes de casa y chat
     components/        Piezas compartidas
-    onboarding/        Tutorial; script.ts es el guion
+    camera/            Planos: Camera.tsx los dibuja, framing.ts hace el encuadre, meetShots.tsx es "conocerlo"
+    onboarding/        Tutorial: lista de planos en OnboardingFlow; script.ts es el guion
     screens/           Una pantalla por archivo
   assets/look/       Capas exportadas y layout.json (generado, no editar a mano)
   assets/casa/       Casa y cuartos (generado)
@@ -64,3 +67,7 @@ Para confirmar una publicación: revisa que el workflow terminó bien y que la p
 
 - En la compu donde se clonó no hay autor configurado. Usa la misma identidad `noreply` de los commits anteriores (`git log -1 --format=%ae`), nunca el correo personal.
 - `gh` no está instalado ahí.
+
+## Cámara
+
+Un plano (`Shot`) dice qué se ve, desde dónde y hacia dónde se mueve. Cambiar de `id` es un corte. Los encuadres se escriben para una pantalla de 390x720 y `framing.ts` los adapta. Un plano con `controls` espera al jugador; sin ellos avanza solo tras `lasts` o con un toque. Con movimiento reducido, todo avanza a mano.

@@ -9,6 +9,7 @@ Describen la app como es hoy. Si contradicen al código, es un error: averigua c
 - **[ARQUITECTURA.md](ARQUITECTURA.md)**: mapa del código, guardado y publicación.
 - **[ARTE.md](ARTE.md)**: cómo se hacen y exportan las imágenes.
 - **[DECISIONES.md](DECISIONES.md)**: qué decidió Hector, cuándo y qué reemplazó.
+- **[PROPUESTA-CARINO.md](PROPUESTA-CARINO.md)**: por qué el personaje habla, recuerda y tiene temperamento. Falta el punto 5.
 - **[PRUEBA-HECTOR.md](PRUEBA-HECTOR.md)**: lo que reporta al usarla.
 - **[research/parametros-cientificos.md](research/parametros-cientificos.md)**: de dónde salen los 21 y 66 días.
 

@@ -25,7 +25,17 @@ export interface CharacterLook {
   wedding: WeddingOutfit;
 }
 
+// Cómo es el personaje: cambia todas sus frases (ver game/voices.ts).
+export type Temperament = 'timido' | 'intenso' | 'bromista';
+
+// Cómo le fue al jugador en una cita.
+export type Feeling = 'encanto' | 'bien' | 'costo';
+
 export interface Character {
+  // Ausentes en partidas anteriores: se preguntan la próxima vez que se entra a su cuarto.
+  temperament?: Temperament;
+  // Lo que el jugador contestó a "¿Por qué yo?". Solo vive en su celular.
+  reason?: string;
   // Ausente en partidas anteriores al vestidor: se deriva del id (ver ui/look.ts).
   look?: CharacterLook;
   id: string;
@@ -63,6 +73,8 @@ export interface Mission {
   heartsAwarded: number | null;
   // La fecha se puede mover una sola vez sin costo (decisión de Hector, 2026-12-22).
   moved?: boolean;
+  // Respuesta a "¿Cómo te fue?". Ausente si no contestó.
+  feeling?: Feeling;
 }
 
 export interface HappyEnding {

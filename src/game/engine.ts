@@ -20,6 +20,7 @@ import type {
   Character,
   CharacterLook,
   Difficulty,
+  Feeling,
   GameState,
   HappyEnding,
   Level,
@@ -158,6 +159,22 @@ export function createCharacter(
     ...(look && { look }),
   };
   return { ok: true, state: { ...state, characters: [...state.characters, character] }, character };
+}
+
+// Quién es el personaje para el jugador: su temperamento y por qué lo eligió.
+export function describeCharacter(
+  state: GameState,
+  characterId: string,
+  personality: Pick<Character, 'temperament' | 'reason'>,
+): GameState {
+  return patchCharacter(state, characterId, personality);
+}
+
+// Cómo le fue al jugador en una cita ya cumplida. No toca corazones.
+export function rememberFeeling(state: GameState, missionId: string, feeling: Feeling): GameState {
+  const mission = state.missions.find((m) => m.id === missionId);
+  if (mission?.status !== 'completed') return state;
+  return patchMission(state, missionId, { feeling });
 }
 
 export type DeleteCharacterResult =

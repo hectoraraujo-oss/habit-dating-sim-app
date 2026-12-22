@@ -1,6 +1,6 @@
 """Exporta las capas a src/assets/look (mitad de tamano) y el acomodo a layout.json."""
 import json
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from armar import (AQUI, BASE, CABEZA_BASE, ESCENAS, MANOS, PIEZAS, TINTES, abrir, cabeza, capa,
                    figura, mover, tintar)
 
@@ -13,9 +13,41 @@ def guardar(img, nombre):
     img.resize(MITAD, Image.NEAREST).save(SALIDA / f"{nombre}.webp", lossless=True, method=6)
 
 
+def limpiar(img, vueltas=5):
+    """Borra el halo magenta del borde. Solo toca lo que colinda con lo transparente."""
+    r, g, b, a = img.split()
+    rosa = ImageChops.multiply(
+        ImageChops.subtract(r, g).point(lambda v: 255 if v > 45 else 0),
+        ImageChops.subtract(b, g).point(lambda v: 255 if v > 45 else 0))
+    for _ in range(vueltas):
+        orilla = ImageChops.invert(a.filter(ImageFilter.MinFilter(3)))
+        a = ImageChops.subtract(a, ImageChops.multiply(rosa, orilla))
+    img = img.copy()
+    img.putalpha(a)
+    return img
+
+
+def con_gorra(boina, pelos):
+    """Tapa los huecos de la boina y quita el pelo que se asoma por encima de ella."""
+    # Primero, fuera los pixeles sueltos alrededor de la boina.
+    boina.putalpha(ImageChops.darker(boina.getchannel("A"), boina.getchannel("A").filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))))
+    b, limite = boina.load(), []
+    for x in range(boina.width):
+        ys = [y for y in range(boina.height) if b[x, y][3]]
+        limite.append(ys[-1] if ys else -1)
+        for y in range(ys[0], ys[-1]) if ys else ():
+            if not b[x, y][3]:
+                b[x, y] = (38, 38, 44, 255)
+    for pelo in pelos:
+        p = pelo.load()
+        for x, tope in enumerate(limite):
+            for y in range(tope):
+                p[x, y] = (0, 0, 0, 0)
+
+
 def vestido(n):
     img = abrir(n)
-    return capa(img, figura(img))
+    return limpiar(capa(img, figura(img)))
 
 
 ROPAS = {"reposo": ["pintor", "deporte"], "cena": ["cena"], "picnic": ["picnic"],
@@ -41,14 +73,18 @@ for pose, ropas in ROPAS.items():
             manos = entera.copy()
             manos.putalpha(ImageChops.multiply(m, entera.getchannel("A")))
             guardar(tintar(manos, tintes[pose]), f"{pose}-manos")
-    for nombre, pieza in PIEZAS.items():
-        movida = mover(pieza, CABEZA_BASE, testa)
+    movidas = {n: limpiar(mover(p, CABEZA_BASE, testa)) for n, p in PIEZAS.items()}
+    gorra = {f"{n}-gorra": movidas[n].copy() for n in ("pelo-corto", "pelo-largo")}
+    con_gorra(movidas["acc-boina"], gorra.values())
+    for nombre, movida in (movidas | gorra).items():
         guardar(tintar(movida, tintes[pose]), f"{pose}-{nombre.split('-', 1)[1]}")
         if pose == "reposo":
             c = movida.getbbox()
             union = (min(union[0], c[0]), min(union[1], c[1]), max(union[2], c[2]), max(union[3], c[3]))
     cx, y0, r = testa
     layout["poses"][pose] = {"x": round(cx / 2), "y": round((y0 + r * 1.05) / 2), "r": round(r / 2)}
+
+guardar(vestido("cuerpo-reposo"), "reposo-cuerpo")
 
 for escena in ESCENAS:
     abrir(f"fondo-{escena}").resize(MITAD, Image.LANCZOS).save(SALIDA / f"fondo-{escena}.webp", quality=88)

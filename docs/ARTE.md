@@ -8,6 +8,8 @@ La app encima capas transparentes, de abajo hacia arriba:
 
 **fondo, cuerpo con ropa, pelo, bigote, boina y manos.** El nombre lo escribe el código sobre la cara.
 
+Con boina se usa una versión recortada del pelo (`-gorra`), para que no se asome por encima. `exportar.py` la hace y también limpia el borde magenta.
+
 Hay seis poses: reposo, cena, picnic, boda, abandono y cancelación. El pelo y los accesorios se dibujaron una sola vez; el script los acomoda en la cabeza de cada pose. `src/ui/look.ts` decide qué capas van y `CharacterArt.tsx` las pinta.
 
 Opciones actuales: pelo corto o largo, boina, bigote, ropa de pintor o deporte, y traje o vestido en la boda.
@@ -42,6 +44,7 @@ Requiere Python con Pillow.
 cd art/capas
 python armar.py            # hojas de revisión en armadas/ y comparacion.png
 python recortar_cupido.py  # solo si cambió Cupido; va antes de exportar.py
+# Ojo: exportar.py oscurece fondo-cancelacion.webp, que se aclaró después. Regrésalo con git.
 python exportar.py         # capas, layout.json, Cupido y fondo del foro a src/assets/
 python exportar_casa.py    # casa y cuartos
 ```

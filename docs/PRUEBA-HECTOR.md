@@ -23,4 +23,8 @@ Lo que pasa cuando la usa de verdad. Lo más reciente va arriba. Anota sus palab
 
 ## Reportes
 
-Todavía no hay.
+### 2026-12-22
+- **Qué pasó:** "creo que el tutorial deberia ser mas visual y emocionante, explicar directo, y darle mas personalidad, quiero querer al personaje"
+- **Dónde:** tutorial
+- **Tipo:** idea
+- **Qué se hizo:** tutorial nuevo publicado el mismo día con su sí. Falta que lo pruebe en su celular

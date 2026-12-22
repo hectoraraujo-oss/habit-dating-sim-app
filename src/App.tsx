@@ -6,8 +6,10 @@
 // Cada cambio de estado se persiste en localStorage.
 
 import { useEffect, useState } from 'react';
-import type { CharacterLook, Difficulty, GameState, Level } from './types';
-import { todayIso } from './game/dates';
+import type { CharacterLook, Difficulty, Feeling, GameState, Level } from './types';
+import { addDays, todayIso } from './game/dates';
+import { MAX_PENDING_MISSIONS_PER_CHARACTER } from './game/constants';
+import { daysToRepeat } from './game/memory';
 import {
   acceptMissionLoss,
   acknowledgeAbandonmentScene,
@@ -19,6 +21,9 @@ import {
   createCharacter,
   createMission,
   deleteCharacter,
+  describeCharacter,
+  pendingMissions,
+  rememberFeeling,
   postponeMission,
 } from './game/engine';
 import { reactionFor, type Celebration, type MilestoneReaction } from './game/reaction';
@@ -42,6 +47,8 @@ import { LevelScene } from './ui/screens/LevelScene';
 import { AbandonmentScene } from './ui/screens/AbandonmentScene';
 import { CancellationScene } from './ui/screens/CancellationScene';
 import { DataScreen } from './ui/screens/DataScreen';
+import { AfterDateScreen } from './ui/screens/AfterDateScreen';
+import { MeetScreen } from './ui/screens/MeetScreen';
 import { MissionResultScreen } from './ui/screens/MissionResultScreen';
 
 type Screen =
@@ -52,15 +59,18 @@ type Screen =
   | { name: 'profile'; characterId: string }
   | { name: 'create-character' }
   | { name: 'create-mission'; characterId: string; from: Screen }
-  | { name: 'level-scene'; characterId: string; newLevel: Level; wedding: boolean }
+  | { name: 'level-scene'; characterId: string; newLevel: Level; wedding: boolean; missionId: string }
+  | { name: 'after-date'; characterId: string; missionId: string }
+  // Todavía no sabes cómo es: se pregunta antes de entrar a su cuarto.
+  | { name: 'meet'; characterId: string }
   | {
       name: 'mission-result';
       characterId: string;
       heartsEarned: number;
       celebration: Celebration | null;
       milestone: MilestoneReaction | null;
-      // 'room': hito grande cruzado al entrar al cuarto, sin cita de por medio.
-      returnTo: 'home' | 'room';
+      // null: hito grande cruzado al entrar al cuarto, sin cita de por medio.
+      missionId: string | null;
     }
   | { name: 'cancellation-scene'; characterId: string; missionId: string; auto: boolean }
   | { name: 'data' };
@@ -213,6 +223,7 @@ function Game({
         characterId: mission.characterId,
         newLevel: result.newLevel,
         wedding: result.wedding,
+        missionId,
       });
       return;
     }
@@ -230,7 +241,7 @@ function Game({
         heartsEarned: result.heartsEarned,
         celebration: reaction.celebration,
         milestone: reaction.milestone,
-        returnTo: 'home',
+        missionId,
       });
       return;
     }
@@ -248,6 +259,10 @@ function Game({
   // El grande va al foro de Cupido; el menor, como aviso ligero.
   function handleOpenRoom(characterId: string) {
     const character = findCharacter(characterId);
+    if (character && !character.temperament) {
+      setScreen({ name: 'meet', characterId });
+      return;
+    }
     if (character) {
       const reaction = reactionFor(character, state.missions, today);
       if (reaction.milestone) {
@@ -263,7 +278,7 @@ function Game({
           heartsEarned: 0,
           celebration: null,
           milestone: reaction.milestone,
-          returnTo: 'room',
+          missionId: null,
         });
         return;
       }
@@ -565,7 +580,50 @@ function Game({
           newLevel={screen.newLevel}
           wedding={screen.wedding}
           today={today}
-          onContinue={() => setScreen({ name: 'home' })}
+          onContinue={() =>
+            setScreen(
+              screen.wedding
+                ? { name: 'home' }
+                : { name: 'after-date', characterId: character.id, missionId: screen.missionId },
+            )
+          }
+        />
+      );
+    }
+
+    case 'after-date': {
+      const character = findCharacter(screen.characterId);
+      const mission = findMission(screen.missionId);
+      if (!character || !mission) return null;
+      const repeatOn =
+        pendingMissions(state, character.id).length < MAX_PENDING_MISSIONS_PER_CHARACTER
+          ? addDays(today, daysToRepeat(state.missions, character.id))
+          : null;
+      return (
+        <AfterDateScreen
+          character={character}
+          mission={mission}
+          today={today}
+          repeatOn={repeatOn}
+          onFeeling={(feeling: Feeling) => setState((prev) => rememberFeeling(prev, mission.id, feeling))}
+          onRepeat={() =>
+            repeatOn && handleConfirmMission(character.id, mission.name, mission.difficulty, repeatOn, { name: 'home' })
+          }
+          onLeave={() => setScreen({ name: 'home' })}
+        />
+      );
+    }
+
+    case 'meet': {
+      const character = findCharacter(screen.characterId);
+      if (!character) return null;
+      return (
+        <MeetScreen
+          character={character}
+          onDone={(personality) => {
+            setState((prev) => describeCharacter(prev, character.id, personality));
+            setScreen({ name: 'room', characterId: character.id });
+          }}
         />
       );
     }
@@ -587,9 +645,13 @@ function Game({
       if (!character) {
         return null;
       }
-      const { celebration, milestone, returnTo } = screen;
+      const { celebration, milestone, missionId } = screen;
       const finish = () =>
-        setScreen(returnTo === 'room' ? { name: 'room', characterId: character.id } : { name: 'home' });
+        setScreen(
+          missionId
+            ? { name: 'after-date', characterId: character.id, missionId }
+            : { name: 'room', characterId: character.id },
+        );
       return (
         <MissionResultScreen
           character={character}

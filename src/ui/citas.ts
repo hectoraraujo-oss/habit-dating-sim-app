@@ -3,7 +3,9 @@
 import type { Character, GameState, Mission } from '../types';
 import { daysBetween } from '../game/dates';
 import { daysTogether, isAtRisk, pendingMissions } from '../game/engine';
+import { memoryLine } from '../game/memory';
 import { reactionFor } from '../game/reaction';
+import { VOICES } from '../game/voices';
 import { formatDeadline } from './format';
 
 export function citasOf(state: GameState, characterId: string): Mission[] {
@@ -34,12 +36,17 @@ export function plateFor(
   return { text: 'Sin cita', tone: 'quiet' };
 }
 
-const TODAY_LINES = ['¿Sigue en pie lo de hoy?', 'Hoy nos toca. Ya me arreglé.', 'Te aparté el día.'];
+const TODAY_LINES: readonly string[] = ['¿Sigue en pie lo de hoy?', 'Hoy nos toca. Ya me arreglé.', 'Te aparté el día.'];
 
-// Lo que el personaje te escribe. Lo de hoy va primero; lo demás sale del motor de reactividad.
+// Lo que el personaje te escribe. Lo de hoy va primero; lo demás es un recuerdo o sale del
+// motor de reactividad.
 export function messageFrom(state: GameState, character: Character, today: string): string {
   const days = daysTogether(character, today);
   const next = citasOf(state, character.id)[0];
-  if (next?.deadline === today) return TODAY_LINES[days % TODAY_LINES.length];
-  return reactionFor(character, state.missions, today, { variantIndex: days }).characterLine;
+  if (next?.deadline === today) {
+    const lines = character.temperament ? VOICES[character.temperament].today : TODAY_LINES;
+    return lines[days % lines.length];
+  }
+  const reaction = reactionFor(character, state.missions, today, { variantIndex: days });
+  return memoryLine(character, state.missions, today, reaction.state) ?? reaction.characterLine;
 }

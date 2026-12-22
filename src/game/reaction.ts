@@ -15,6 +15,7 @@ import type { Character, Difficulty, Mission } from '../types';
 import { AT_RISK_DAYS, ABANDONMENT_DAYS, MAX_LEVEL } from './constants';
 import { daysBetween } from './dates';
 import { heartsToNextLevel } from './hearts';
+import { VOICES } from './voices';
 import {
   BIG_MILESTONES,
   CELEBRATION_COPY,
@@ -284,7 +285,8 @@ export function reactionFor(
 
   const state = selectState(signals);
   const stateCopy = STATE_COPY[state];
-  const characterLine = pickVariant(stateCopy.character, variantIndex);
+  const voice = character.temperament && VOICES[character.temperament];
+  const characterLine = pickVariant(voice ? voice.states[state] : stateCopy.character, variantIndex);
 
   let celebration: Celebration | null = null;
   if (opts.evaluateCelebration) {
@@ -293,7 +295,7 @@ export function reactionFor(
       const cc = CELEBRATION_COPY[trigger];
       celebration = {
         trigger,
-        characterLine: pickVariant(cc.character, variantIndex),
+        characterLine: pickVariant(voice ? voice.celebrations[trigger] : cc.character, variantIndex),
         cupidoLine: cc.cupido,
       };
     }

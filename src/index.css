@@ -284,6 +284,16 @@ body {
 }
 .animate-telop { animation: telop-in 320ms var(--ease-spring) both; }
 
+/* Cámara: corte con destello, golpe en la puerta, globos y la lista que se borra. */
+@keyframes flash-out { from { opacity: var(--flash, 1); } to { opacity: 0; } }
+.animate-flash { animation: flash-out 350ms ease-out both; }
+@keyframes shake { from { translate: -5px 2px; } to { translate: 5px -2px; } }
+.animate-shake { animation: shake 120ms 5 alternate; }
+@keyframes pop-in { from { scale: 0.8; opacity: 0; } to { scale: 1; opacity: 1; } }
+.animate-pop { animation: pop-in 260ms var(--ease-spring) both; }
+@keyframes fade-away { to { opacity: 0.3; } }
+.animate-forget { animation: fade-away 2.6s 900ms both; }
+
 /* Caja del juego: borde y sombra sólidos. */
 .box-pixel {
   background: var(--color-surface);

@@ -61,3 +61,12 @@ En este orden: se aplica la ausencia, salen las escenas pendientes, luego el cie
 ## Textos que reaccionan
 
 `src/game/reaction.ts` elige qué dice cada personaje según su situación. Las frases están en `reactionCopy.ts`. No cambia corazones ni niveles; solo recuerda qué hitos ya mostró.
+
+## Temperamento y memoria
+
+- **Temperamento:** tímido, intenso o bromista. Cambia las frases, nunca los corazones ni los niveles. Las frases están en `src/game/voices.ts`.
+- **Cuándo se elige:** en el tutorial, o la primera vez que se entra al cuarto de alguien que no lo tiene.
+- **Por qué lo elegiste:** es opcional. A partir de 3 citas cumplidas, el personaje lo menciona.
+- **¿Cómo te fue?:** se pregunta después de cumplir. Es opcional y no da corazones. No se pregunta en la boda.
+- **Los recuerdos salen un día sí y un día no,** solo cuando todo va en calma. Con una cita vencida, en riesgo o el día de la cita, no aparecen. La memoria nunca se usa para reclamar.
+- **¿Repetimos?:** propone la misma cita con la misma dificultad. La fecha sale del ritmo entre las dos últimas, de 1 a 7 días. Sin historia, 2 días. Respeta el tope de citas pendientes.
